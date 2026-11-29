@@ -1,0 +1,9 @@
+build/
+__pycache__/
+*.pyc
+*.vcd
+*.vvp
+*.wlf
+transcript
+modelsim.ini
+work/

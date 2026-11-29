@@ -1,0 +1,62 @@
+`timescale 1ns/1ps
+`default_nettype none
+module fsm_control (
+    input wire clk, input wire rstn, input wire viterbi_enable,
+    input wire [1:0] tb_reg,
+    output wire transaction_init,
+    output wire bmu_en, acs_en, pmu_en,
+    output wire tbu_load_state, tbu_en,
+    output reg [2:0] cnt_symbol, trace_ptr,
+    output reg [7:0] output_data,
+    output reg output_done
+);
+    localparam [2:0] IDLE = 3'd0, LOAD_HD = 3'd1, ADD_HD = 3'd2,
+                     WRITE_PATH = 3'd3, BEST_STATE = 3'd4,
+                     TRACEBACK = 3'd5, OUTPUT = 3'd6;
+    reg [2:0] state;
+    reg [7:0] decoded_word;
+    assign transaction_init = (state == IDLE) && viterbi_enable;
+    assign bmu_en = (state == LOAD_HD);
+    assign acs_en = (state == ADD_HD);
+    assign pmu_en = (state == WRITE_PATH);
+    assign tbu_load_state = (state == BEST_STATE);
+    assign tbu_en = (state == TRACEBACK);
+    always @(posedge clk or negedge rstn) begin
+        if (!rstn) begin
+            state <= IDLE; cnt_symbol <= 3'd0; trace_ptr <= 3'd7;
+            decoded_word <= 8'd0; output_data <= 8'd0; output_done <= 1'b0;
+        end else begin
+            output_done <= 1'b0;
+            case (state)
+                IDLE: if (viterbi_enable) begin
+                    cnt_symbol <= 3'd0; trace_ptr <= 3'd7;
+                    decoded_word <= 8'd0; state <= LOAD_HD;
+                end
+                LOAD_HD: state <= ADD_HD;
+                ADD_HD: state <= WRITE_PATH;
+                WRITE_PATH: begin
+                    if (cnt_symbol == 3'd7) state <= BEST_STATE;
+                    else begin cnt_symbol <= cnt_symbol + 3'd1; state <= LOAD_HD; end
+                end
+                BEST_STATE: begin trace_ptr <= 3'd7; state <= TRACEBACK; end
+                TRACEBACK: begin
+                    // Read the CURRENT state before TBU updates it at this edge.
+                    decoded_word[3'd7 - trace_ptr] <= tb_reg[1];
+                    if (trace_ptr == 3'd0) state <= OUTPUT;
+                    else trace_ptr <= trace_ptr - 3'd1;
+                end
+                OUTPUT: begin
+                    // The final bit was captured at the preceding edge.
+                    output_data <= decoded_word;
+                    output_done <= 1'b1;
+                    state <= IDLE;
+                end
+                default: begin
+                    state <= IDLE; cnt_symbol <= 3'd0; trace_ptr <= 3'd7;
+                    decoded_word <= 8'd0;
+                end
+            endcase
+        end
+    end
+endmodule
+`default_nettype wire

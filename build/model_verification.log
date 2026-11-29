@@ -1,0 +1,3 @@
+PASS: Python reference and register-schedule models: 65536 words, 256 clean codewords,
+      nearest-codeword minimum, 34-cycle latency, held enable, 34 reset-abort positions.
+LIMITATION: this does NOT run Verilog, establish HDL testbench pass, or measure coverage/PPA.

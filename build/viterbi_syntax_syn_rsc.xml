@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="viterbi_top" Register="36" Lut="30" T_Register="142(36)" T_Alu="56(0)" T_Lut="165(30)">
+ <SubModule name="u_fsm_ctrl" Register="26" Lut="35" T_Register="26(26)" T_Lut="35(35)"/>
+ <SubModule name="bmu" Register="6" Lut="6" T_Register="6(6)" T_Lut="6(6)"/>
+ <SubModule name="u_acs1" Register="10" Alu="12" Lut="13" T_Register="10(10)" T_Alu="12(12)" T_Lut="13(13)"/>
+ <SubModule name="u_acs2" Register="10" Alu="12" Lut="13" T_Register="10(10)" T_Alu="12(12)" T_Lut="13(13)"/>
+ <SubModule name="u_acs3" Register="10" Alu="12" Lut="13" T_Register="10(10)" T_Alu="12(12)" T_Lut="13(13)"/>
+ <SubModule name="u_acs4" Register="10" Alu="12" Lut="13" T_Register="10(10)" T_Alu="12(12)" T_Lut="13(13)"/>
+ <SubModule name="pmu" Register="32" T_Register="32(32)"/>
+ <SubModule name="tbd" Alu="8" T_Alu="8(8)"/>
+ <SubModule name="tbu" Register="2" Lut="42" T_Register="2(2)" T_Lut="42(42)"/>
+</Module>

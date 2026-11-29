@@ -1,0 +1,40 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\bmu.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\acs.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\pmu.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\tbd.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\tbu.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\fsm_control.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\RTL\viterbi_top.v'
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\Testbench\tb_viterbi_top.v'
+Analyzing included file 'C:\Users\ldp01\Workspace\VLSI\Testbench\viterbi_reference.vh'("C:\Users\ldp01\Workspace\VLSI\Testbench\tb_viterbi_top.v":22)
+Back to file 'C:\Users\ldp01\Workspace\VLSI\Testbench\tb_viterbi_top.v'("C:\Users\ldp01\Workspace\VLSI\Testbench\tb_viterbi_top.v":22)
+Analyzing Verilog file 'C:\Users\ldp01\Workspace\VLSI\Testbench\tb_viterbi_units.v'
+Compiling module 'viterbi_top'("C:\Users\ldp01\Workspace\VLSI\RTL\viterbi_top.v":3)
+Compiling module 'fsm_control'("C:\Users\ldp01\Workspace\VLSI\RTL\fsm_control.v":3)
+Compiling module 'bmu'("C:\Users\ldp01\Workspace\VLSI\RTL\bmu.v":3)
+Compiling module 'acs'("C:\Users\ldp01\Workspace\VLSI\RTL\acs.v":3)
+Compiling module 'pmu'("C:\Users\ldp01\Workspace\VLSI\RTL\pmu.v":3)
+Compiling module 'tbd'("C:\Users\ldp01\Workspace\VLSI\RTL\tbd.v":3)
+Compiling module 'tbu'("C:\Users\ldp01\Workspace\VLSI\RTL\tbu.v":3)
+NOTE  (EX0101) : Current top module is "viterbi_top"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "C:\Users\ldp01\Workspace\VLSI\build\viterbi_syntax.vg" completed
+[100%] Generate report file "C:\Users\ldp01\Workspace\VLSI\build\viterbi_syntax_syn.rpt.html" completed
+GowinSynthesis finish

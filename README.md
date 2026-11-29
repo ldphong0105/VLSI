@@ -2,6 +2,10 @@
 
 Viterbi Decoder Design Specification in Vietnamese and its Verilog-2001 RTL implementation and self-checking testbenches.
 
+## Complete workspace snapshot
+
+This repository includes every existing file from the VLSI workspace at upload time: original documents in `Document/`, the full LaTeX project and PDF, RTL, testbenches, scripts, editor configuration, build reports, and generated auxiliary files. Build reports record the tools actually run; they do not establish HDL simulation coverage or ASIC PPA.
+
 ## Repository contents
 
 - `Specification/`: complete LaTeX project, all five chapters, front matter, bibliography, existing figures and the existing `main.pdf` snapshot.

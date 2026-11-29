@@ -1,0 +1,34 @@
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Quy trình chức năng của một giao dịch giải mã Viterbi.}}{2}{figure.caption.11}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Encoder tham chiếu với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$.}}{4}{figure.caption.13}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces State Transition và Trellis tám bước của mã chập.}}{5}{figure.caption.15}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Phân biệt Survivor Decision và Decoded Bit trong Traceback.}}{7}{figure.caption.16}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces Kiến trúc tổng thể và giao diện ngoài của viterbi\_top.}}{8}{figure.caption.17}%
+\contentsline {figure}{\numberline {1.6}{\ignorespaces Các sự kiện và quan hệ thời gian của giao thức top-level.}}{11}{figure.caption.19}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Phân chia Datapath, Control Path và hai pha xử lý theo word.}}{13}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Kết nối chi tiết các instance bên trong viterbi\_top.}}{15}{figure.caption.22}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Đường symbol, Branch Metric và hồi tiếp Path Metric.}}{20}{figure.caption.28}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Đường đọc survivor memory và tập hợp bit thông tin.}}{21}{figure.caption.30}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Các mốc phụ thuộc dữ liệu giữa Forward Processing và Traceback.}}{23}{figure.caption.32}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Cấu trúc chức năng của BMU.}}{26}{figure.caption.33}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Sự kiện lấy mẫu và truyền Branch Metric.}}{29}{figure.caption.37}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Cấu trúc Add--Compare--Select cho một state đích.}}{30}{figure.caption.38}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Các mốc cộng, chọn và cung cấp decision cho PMU.}}{33}{figure.caption.41}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Bốn thanh ghi lưu Survivor Decision trong PMU.}}{35}{figure.caption.43}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Ghi survivor và giữ bộ nhớ cho Traceback.}}{38}{figure.caption.46}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Logic tổ hợp xác định best state.}}{39}{figure.caption.47}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Ổn định metric cuối và lấy mẫu best state.}}{41}{figure.caption.50}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Chọn decision, khôi phục predecessor và thu decoded bit.}}{42}{figure.caption.51}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Nạp state, thu decoded bit và cập nhật predecessor.}}{46}{figure.caption.55}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Các thành phần chức năng của FSM CONTROL.}}{47}{figure.caption.56}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Vị trí dành cho sơ đồ bảy trạng thái FSM CONTROL.}}{49}{figure.caption.59}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Các sự kiện điều khiển và cập nhật chỉ số của FSM.}}{51}{figure.caption.61}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Tích hợp module và các đường hồi tiếp của VITERBI\_TOP.}}{52}{figure.caption.63}%
+\contentsline {figure}{\numberline {3.15}{\ignorespaces Giao thức top-level và các mốc nội bộ toàn giao dịch.}}{55}{figure.caption.66}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Trình tự chức năng hoàn chỉnh của một giao dịch giải mã.}}{58}{figure.caption.69}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Các quan hệ lấy mẫu giữa BMU, ACS, PMU và TBU.}}{59}{figure.caption.70}%
+\addvspace {10\p@ }

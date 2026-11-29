@@ -1,0 +1,46 @@
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Thông số và căn cứ thiết kế của bộ giải mã.}}{3}{table.caption.12}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Ánh xạ tám nhánh Trellis theo quy ước trạng thái hiện tại.}}{5}{table.caption.14}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Giao diện ngoài của module viterbi\_top.}}{9}{table.caption.18}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Trách nhiệm quản lý dữ liệu và điều khiển.}}{14}{table.caption.21}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Phân phối nhánh và metric tiền nhiệm tới các ACS.}}{16}{table.caption.23}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Các instance con và phân loại chức năng.}}{17}{table.caption.24}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Các đường dữ liệu nội bộ ở mức kiến trúc.}}{18}{table.caption.25}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Các điều khiển và chỉ số phục vụ một giao dịch.}}{19}{table.caption.26}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Vị trí bổ sung bảng đối chiếu tín hiệu với RTL (TBD).}}{19}{table.caption.27}%
+\contentsline {table}{\numberline {2.7}{\ignorespaces Ánh xạ lịch sử sau tám lần ghi PMU.}}{21}{table.caption.29}%
+\contentsline {table}{\numberline {2.8}{\ignorespaces Trách nhiệm chức năng của bảy trạng thái FSM.}}{22}{table.caption.31}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Giao diện chức năng BMU.}}{27}{table.caption.34}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Branch Metric cho mọi symbol nhị phân.}}{27}{table.caption.35}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Các trường hợp điều khiển BMU.}}{28}{table.caption.36}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Giao diện và dữ liệu nội bộ của một ACS.}}{31}{table.caption.39}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Các trường hợp lựa chọn candidate.}}{32}{table.caption.40}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Nguồn candidate và state đích của từng instance.}}{34}{table.caption.42}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Giao diện PMU theo chức năng lưu decision.}}{36}{table.caption.44}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Nội dung Pj theo số lần ghi, biểu diễn từ MSB tới LSB.}}{37}{table.caption.45}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces Dữ liệu của TBD.}}{40}{table.caption.48}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces Ví dụ tham chiếu cho ưu tiên khi metric bằng nhau.}}{40}{table.caption.49}%
+\contentsline {table}{\numberline {3.11}{\ignorespaces Giao diện chức năng và dữ liệu của TBU.}}{43}{table.caption.52}%
+\contentsline {table}{\numberline {3.12}{\ignorespaces Ánh xạ predecessor và decoded bit cho mọi state/decision.}}{44}{table.caption.53}%
+\contentsline {table}{\numberline {3.13}{\ignorespaces Traceback tham chiếu cho word thông tin 10110010.}}{45}{table.caption.54}%
+\contentsline {table}{\numberline {3.14}{\ignorespaces Các nhóm tín hiệu trao đổi với FSM CONTROL.}}{48}{table.caption.57}%
+\contentsline {table}{\numberline {3.15}{\ignorespaces Điều kiện chuyển trạng thái ở mức chức năng.}}{49}{table.caption.58}%
+\contentsline {table}{\numberline {3.16}{\ignorespaces Các hành động cần phân giải thành lịch điều khiển.}}{50}{table.caption.60}%
+\contentsline {table}{\numberline {3.17}{\ignorespaces Vị trí bổ sung lịch cập nhật theo chu kỳ (TBD).}}{51}{table.caption.62}%
+\contentsline {table}{\numberline {3.18}{\ignorespaces Giao diện bắt buộc của viterbi\_top.}}{53}{table.caption.64}%
+\contentsline {table}{\numberline {3.19}{\ignorespaces Các điều kiện tích hợp cần thỏa trước khi nghiệm thu.}}{54}{table.caption.65}%
+\contentsline {table}{\numberline {3.20}{\ignorespaces Vị trí bổ sung bảng quyết định tích hợp và timing (TBD).}}{55}{table.caption.67}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Trình tự dữ liệu của một bước Forward Processing.}}{56}{table.caption.68}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Vị trí bổ sung lịch cập nhật toàn hệ thống theo chu kỳ (TBD).}}{60}{table.caption.71}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Diễn tiến thuật toán cho word mã hóa E17E.}}{61}{table.caption.72}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Các tình huống biên cần kiểm tra ở mức hệ thống.}}{62}{table.caption.73}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Các ràng buộc giao diện top-level.}}{63}{table.caption.74}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Yêu cầu PPA và trạng thái kết quả chưa xác nhận.}}{65}{table.caption.75}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Các nhóm kiểm tra cần đưa vào Verification Plan.}}{66}{table.caption.76}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Các loại coverage bắt buộc và mức yêu cầu.}}{67}{table.caption.77}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Vị trí bổ sung bằng chứng và kết quả nghiệm thu (TBD).}}{67}{table.caption.78}%

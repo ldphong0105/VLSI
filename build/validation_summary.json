@@ -1,0 +1,24 @@
+{
+  "rtl_frontend": {
+    "tool": "GowinSynthesis V1.9.11.03 Education",
+    "status": "PASS: Verilog analysis/module compilation and netlist generation",
+    "testbench_files_parsed": true,
+    "hdl_testbenches_simulated": false
+  },
+  "python_models": {
+    "status": "PASS",
+    "binary_inputs": 65536,
+    "clean_codewords": 256,
+    "latency_intervals": 34,
+    "minimum_acceptance_interval": 35,
+    "reset_abort_positions": 34,
+    "limitation": "Python reference and schedule models, not Verilog simulation"
+  },
+  "hdl_simulation": {
+    "status": "NOT RUN",
+    "reason": "No Icarus/Questa simulator found; download failed DNS resolution"
+  },
+  "coverage": "NOT MEASURED",
+  "asic_ppa": "NOT MEASURED",
+  "implementation_choices": "RTL_README.md; LaTeX source unchanged"
+}

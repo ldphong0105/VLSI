@@ -1,0 +1,172 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{Document Information}{i}{chapter*.3}%
+\contentsline {chapter}{\numberline {1}DESIGN OVERVIEW}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Functional Overview}{1}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1.1}Giới thiệu bộ giải mã Viterbi}{1}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.1.2}Mục tiêu thiết kế}{1}{subsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.1.3}Chức năng chính của hệ thống}{1}{subsection.1.1.3}%
+\contentsline {subsection}{\numberline {1.1.4}Phạm vi hoạt động và giới hạn thiết kế}{3}{subsection.1.1.4}%
+\contentsline {subsection}{\numberline {1.1.5}Thông số kỹ thuật chính}{3}{subsection.1.1.5}%
+\contentsline {section}{\numberline {1.2}Viterbi Decoding Algorithm}{4}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Tổng quan mã chập (Convolutional Code)}{4}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Constraint Length và Coding Rate}{4}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Generator Polynomials}{4}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Encoder State Representation}{4}{subsection.1.2.4}%
+\contentsline {subsection}{\numberline {1.2.5}State Transition Diagram}{5}{subsection.1.2.5}%
+\contentsline {subsection}{\numberline {1.2.6}Trellis Diagram}{5}{subsection.1.2.6}%
+\contentsline {subsection}{\numberline {1.2.7}Hard Decision Decoding}{6}{subsection.1.2.7}%
+\contentsline {subsection}{\numberline {1.2.8}Survivor Path Selection}{6}{subsection.1.2.8}%
+\contentsline {subsection}{\numberline {1.2.9}Traceback and Data Reconstruction}{6}{subsection.1.2.9}%
+\contentsline {section}{\numberline {1.3}Top-Level Block Diagram}{8}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Sơ đồ khối tổng thể}{8}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Luồng dữ liệu Input -- Output}{8}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Nguyên lý điều khiển chung}{8}{subsection.1.3.3}%
+\contentsline {section}{\numberline {1.4}Top-Level I/O Specification}{9}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Top-Level I/O Table}{9}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Clock and Reset Definition}{9}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Input Control Protocol}{9}{subsection.1.4.3}%
+\contentsline {subsection}{\numberline {1.4.4}Output Data and Done Protocol}{9}{subsection.1.4.4}%
+\contentsline {section}{\numberline {1.5}Operational Requirements}{10}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Điều kiện bắt đầu giải mã}{10}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Điều kiện hoàn thành giải mã}{10}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Quy tắc chấp nhận dữ liệu đầu vào}{10}{subsection.1.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Các trường hợp Reset, Enable và Busy}{10}{subsection.1.5.4}%
+\contentsline {chapter}{\numberline {2}ARCHITECTURE}{12}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Architecture Overview}{12}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Lựa chọn kiến trúc Traceback}{12}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Tổ chức xử lý theo word}{12}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Phân chia Datapath và Control Path}{14}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Phân loại yêu cầu và quyết định kiến trúc}{14}{subsection.2.1.4}%
+\contentsline {section}{\numberline {2.2}Detailed Block Diagram}{15}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Kết nối tổng thể bên trong top}{15}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Ranh giới clock và reset}{15}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Ánh xạ BMU tới bốn ACS}{16}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Kết nối PMU, TBD và TBU}{16}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Hợp đồng trao đổi giữa các khối}{16}{subsection.2.2.5}%
+\contentsline {section}{\numberline {2.3}Module Instance Table}{17}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Danh sách các instance}{17}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Phạm vi của logic tích hợp}{17}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Quy tắc chuẩn hóa tên nội bộ}{17}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Internal Signal Specification}{18}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Nhóm dữ liệu tính toán và lưu trữ}{18}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Ý nghĩa hợp lệ của metric và decision}{18}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Nhóm điều khiển, enable và chỉ số}{19}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Clock, reset và giữ trạng thái}{19}{subsection.2.4.4}%
+\contentsline {subsection}{\numberline {2.4.5}Các trường cần hoàn thiện khi có RTL}{19}{subsection.2.4.5}%
+\contentsline {section}{\numberline {2.5}Data Path Architecture}{20}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Nguồn dữ liệu và MUX chọn symbol}{20}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Đường metric và khởi tạo}{20}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Bộ nhớ decision và quan hệ lớp thời gian}{21}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Chọn state cuối và truy vết}{21}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Tập hợp và công bố kết quả}{21}{subsection.2.5.5}%
+\contentsline {section}{\numberline {2.6}Control Path Architecture}{22}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Vai trò và trình tự của FSM}{22}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Bộ đếm symbol và con trỏ traceback}{22}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Điều kiện trạng thái chờ}{22}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}Quan hệ enable và sự kiện hoàn thành}{23}{subsection.2.6.4}%
+\contentsline {subsection}{\numberline {2.6.5}Khởi tạo và hủy giao dịch}{23}{subsection.2.6.5}%
+\contentsline {section}{\numberline {2.7}Architectural Design Considerations}{24}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Độ rộng dữ liệu và chi phí lưu trữ}{24}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Bốn ACS song song và lựa chọn Traceback}{24}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Các ràng buộc PPA và điểm còn mở}{24}{subsection.2.7.3}%
+\contentsline {chapter}{\numberline {3}DETAILED BLOCK DESCRIPTION}{25}{chapter.3}%
+\contentsline {section}{\numberline {3.1}BMU --- Branch Metric Unit}{25}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Tổng quan và phạm vi chức năng}{25}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Sơ đồ khối}{25}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}I/O và dữ liệu nội bộ}{27}{subsection.3.1.3}%
+\contentsline {subsection}{\numberline {3.1.4}Phương trình Hamming Distance và bảng tra}{27}{subsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.1.5}Reset, enable và cập nhật output}{28}{subsection.3.1.5}%
+\contentsline {subsection}{\numberline {3.1.6}Corner cases và tính hợp lệ}{28}{subsection.3.1.6}%
+\contentsline {subsection}{\numberline {3.1.7}Timing và quan hệ với ACS}{29}{subsection.3.1.7}%
+\contentsline {subsection}{\numberline {3.1.8}Yêu cầu kiểm tra module}{29}{subsection.3.1.8}%
+\contentsline {section}{\numberline {3.2}ACS --- Add Compare Select}{30}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Tổng quan và bốn instance song song}{30}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Sơ đồ khối}{30}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}I/O và thanh ghi trung gian}{31}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Tính nhất quán khi giữ output}{31}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Phép cộng và bảo toàn Infinity Metric}{32}{subsection.3.2.5}%
+\contentsline {subsection}{\numberline {3.2.6}So sánh, lựa chọn và hòa metric}{32}{subsection.3.2.6}%
+\contentsline {subsection}{\numberline {3.2.7}Timing cộng, chọn và ghi survivor}{33}{subsection.3.2.7}%
+\contentsline {subsection}{\numberline {3.2.8}Khởi tạo PM và kết nối hồi tiếp}{34}{subsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.2.9}Ví dụ chức năng và corner cases}{34}{subsection.3.2.9}%
+\contentsline {section}{\numberline {3.3}PMU --- Path Memory Unit}{35}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Tổng quan và sơ đồ khối}{35}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}I/O và phương trình ghi}{36}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Tính nguyên vẹn của vector ghi}{36}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Ánh xạ thời gian trong survivor memory}{37}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Ghi đè, reset và giao dịch kế tiếp}{37}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Corner cases}{37}{subsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.3.7}Timing ghi và đọc PMU}{38}{subsection.3.3.7}%
+\contentsline {subsection}{\numberline {3.3.8}Điều kiện chấp nhận ở mức module}{38}{subsection.3.3.8}%
+\contentsline {section}{\numberline {3.4}TBD --- Best State Determination}{39}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Tổng quan và sơ đồ khối}{39}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}I/O và các giá trị tổ hợp nội bộ}{40}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Phương trình minimum và mã hóa ưu tiên}{40}{subsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.4.4}Timing tổ hợp và điều kiện nạp TBU}{41}{subsection.3.4.4}%
+\contentsline {subsection}{\numberline {3.4.5}Reset và corner cases}{41}{subsection.3.4.5}%
+\contentsline {section}{\numberline {3.5}TBU --- Traceback Unit}{42}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Tổng quan và hiệu chỉnh ý nghĩa dữ liệu}{42}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Giao diện và trạng thái nội bộ}{43}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Reset, load, hold và bước truy vết}{43}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Phương trình đọc và khôi phục state}{44}{subsection.3.5.4}%
+\contentsline {subsection}{\numberline {3.5.5}Thứ tự thông tin và điều kiện biên}{44}{subsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.5.6}Ví dụ tham chiếu không có lỗi kênh}{45}{subsection.3.5.6}%
+\contentsline {subsection}{\numberline {3.5.7}Mẫu lỗi và hòa metric}{45}{subsection.3.5.7}%
+\contentsline {subsection}{\numberline {3.5.8}Timing đọc, thu bit và cập nhật state}{46}{subsection.3.5.8}%
+\contentsline {subsection}{\numberline {3.5.9}Corner cases}{46}{subsection.3.5.9}%
+\contentsline {section}{\numberline {3.6}FSM CONTROL}{47}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Tổng quan và phạm vi trách nhiệm}{47}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Sơ đồ khối điều khiển}{47}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}I/O và thanh ghi nội bộ}{48}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}Miền giá trị và khởi tạo}{48}{subsection.3.6.4}%
+\contentsline {subsection}{\numberline {3.6.5}State Transition và điều kiện chuyển pha}{49}{subsection.3.6.5}%
+\contentsline {subsection}{\numberline {3.6.6}Sinh enable và quản lý số lần cập nhật}{50}{subsection.3.6.6}%
+\contentsline {subsection}{\numberline {3.6.7}Counter, pointer và lỗi biên}{50}{subsection.3.6.7}%
+\contentsline {subsection}{\numberline {3.6.8}Thu output và done}{50}{subsection.3.6.8}%
+\contentsline {subsection}{\numberline {3.6.9}Timing và ưu tiên reset/enable}{51}{subsection.3.6.9}%
+\contentsline {subsection}{\numberline {3.6.10}Bảng chu kỳ cần hoàn thiện}{51}{subsection.3.6.10}%
+\contentsline {section}{\numberline {3.7}VITERBI\_TOP}{52}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Tổng quan tích hợp và sơ đồ nội bộ}{52}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Giao diện top-level bắt buộc}{53}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}MUX symbol và hồi tiếp PM}{53}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Kết nối decision và best state}{53}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}Reset và điều phối enable toàn hệ thống}{54}{subsection.3.7.5}%
+\contentsline {subsection}{\numberline {3.7.6}Ghép kết quả và tránh mất bit cuối}{54}{subsection.3.7.6}%
+\contentsline {subsection}{\numberline {3.7.7}Corner cases ở giao diện ngoài}{54}{subsection.3.7.7}%
+\contentsline {subsection}{\numberline {3.7.8}Timing toàn giao dịch và các mục còn mở}{55}{subsection.3.7.8}%
+\contentsline {subsection}{\numberline {3.7.9}Thông tin cần đối chiếu trước khi chốt RTL}{55}{subsection.3.7.9}%
+\contentsline {chapter}{\numberline {4}SYSTEM OPERATION AND TIMING}{56}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Complete Decoding Operation}{56}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Nhận giao dịch và thiết lập điều kiện đầu}{56}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Xử lý tiến qua tám symbol}{56}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Chọn best state và thực hiện Traceback}{58}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Công bố kết quả và kết thúc giao dịch}{58}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}System Timing Analysis}{59}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Các mốc lấy mẫu và cập nhật}{59}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Ranh giới forward và traceback}{59}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Định nghĩa latency và khoảng cách giao dịch}{60}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Lịch chu kỳ và ràng buộc timing cần bổ sung}{60}{subsection.4.2.4}%
+\contentsline {section}{\numberline {4.3}Decoding Example}{61}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Dữ liệu và quy ước tính toán}{61}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Diễn tiến Branch Metric và Path Metric}{61}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Traceback và đối chiếu kết quả}{61}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Special Operating Conditions}{62}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Reset và yêu cầu xuất hiện trong Busy}{62}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Giao dịch liên tiếp và dữ liệu còn lưu}{62}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Hòa metric và input không phải codeword}{62}{subsection.4.4.3}%
+\contentsline {chapter}{\numberline {5}DESIGN CONSTRAINTS AND VERIFICATION REQUIREMENTS}{63}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Functional Design Constraints}{63}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Giao diện và cấu hình bắt buộc}{63}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Tính đúng theo kiến trúc và quy ước giải mã}{63}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Reset và độc lập giao dịch}{64}{subsection.5.1.3}%
+\contentsline {section}{\numberline {5.2}PPA Design Requirements}{65}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Ngưỡng bắt buộc và căn cứ đánh giá}{65}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Điều kiện công nghệ và phạm vi báo cáo}{65}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Các đường cần phân tích và hướng tối ưu}{65}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Functional Verification Requirements}{66}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Directed Test và kiểm tra tự động}{66}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Nhóm kiểm tra ở module và toàn hệ thống}{66}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Phạm vi dữ liệu và kiểm tra hồi quy}{66}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Coverage and Acceptance Criteria}{67}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Yêu cầu Code Coverage}{67}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Điều kiện nghiệm thu và bằng chứng}{67}{subsection.5.4.2}%

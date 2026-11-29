@@ -1,13 +1,39 @@
-# VLSI — Viterbi Decoder
+# VLSI - Viterbi Decoder
 
-Verilog-2001 implementation of a K=3, rate-1/2 hard-decision Viterbi decoder.
+Viterbi Decoder Design Specification in Vietnamese and its Verilog-2001 RTL implementation and self-checking testbenches.
 
-- Generators: 111 and 101; independent 16-bit encoded words to 8-bit decoded words.
-- Four parallel ACS instances, 32-bit survivor memory, eight-step traceback.
-- Exact six-port interface; registered input, active-low asynchronous reset.
+## Repository contents
+
+- `Specification/`: complete LaTeX project, all five chapters, front matter, bibliography, existing figures and the existing `main.pdf` snapshot.
+- `AGENTS.md`, `PROJECT_CONTEXT.md`, `OUTLINE.md`: project instructions, technical context and report outline.
+- `RTL/`: BMU, four ACS instances, PMU, TBD, TBU, FSM control and VITERBI_TOP.
+- `Testbench/`: top-level and unit testbenches, reference model and smoke vectors.
+- `scripts/`: simulation commands and Python model verification.
+- [RTL_README.md](RTL_README.md): architecture, cycle schedule and testbench usage.
+
+## Build the report
+
+Install MiKTeX with XeLaTeX and its required packages, then run from the repository root:
+
+```powershell
+cd Specification
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+The output is `Specification/main.pdf`. The tracked PDF is the existing workspace snapshot; it was not rebuilt as part of this upload. Rebuild after editing the source.
+
+Keep image files in `Specification/Figures/` using the filenames declared in the source. Missing report figures reserve blank space and do not prevent compilation. Set `\showfigurenotesfalse` in `main.tex` to hide drawing instructions in the final report. The five-chapter report targets 60 pages of main content; its final pagination and layout still require review.
+
+## RTL configuration
+
+- Constraint length K=3, coding rate 1/2, generators 111 and 101.
+- Independent 16-bit encoded words to 8-bit decoded words; hard-decision decoding.
+- Four parallel ACS instances, 32-bit survivor memory and eight-step traceback.
+- Six-port interface; registered input and active-low asynchronous reset.
 - Chosen RTL schedule: latency 34 cycles; minimum request interval 35 cycles.
 
-See [RTL_README.md](RTL_README.md) for the architecture, cycle schedule, testbenches and commands for Icarus/Questa.
+See `RTL_README.md` and `PROJECT_CONTEXT.md` for selected conventions and items requiring confirmation against the external specification.
 
 ## Validation status
 

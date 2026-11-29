@@ -1,0 +1,103 @@
+% Chapter 5: four editorial groups; actual page count requires XeLaTeX.
+% Editorial group 1
+\chapter{DESIGN CONSTRAINTS AND VERIFICATION REQUIREMENTS}\label{ch:constraints-verification}\label{page:ch5-start}
+\section{Functional Design Constraints}\label{sec:ch5-functional}
+\subsection{Giao diện và cấu hình bắt buộc}
+Requirement quy định decoder Trellis chuyển word 16 bit thành 8 bit với $K=3$, $R=1/2$, $G_1=111$ và $G_2=101$, xử lý mọi tổ hợp input nhị phân. Bảng~\ref{tab:ch5-interface} là ràng buộc giao diện dùng khi tích hợp và chạy testbench giảng viên. Không đổi tên, hướng, độ rộng port hoặc thêm ready/busy để thay thế giao thức hiện có.
+% TODO -- Bảng giao diện: cột Port, Hướng, Bit, Ràng buộc; 6 hàng từ Requirement.
+\begin{table}[H]\centering
+\caption{Các ràng buộc giao diện top-level.}\label{tab:ch5-interface}
+\begin{tabularx}{\linewidth}{@{}llcY@{}}\toprule
+Port&Hướng&Bit&Ràng buộc\\\midrule
+\sig{clk}&Input&1&Clock kích hoạt cạnh lên.\\
+\sig{rstn}&Input&1&Reset bất đồng bộ, tích cực thấp.\\
+\sig{viterbi_enable}&Input&1&Yêu cầu bắt đầu giải mã.\\
+\sig{input_data}&Input&16&Word đầu vào.\\
+\sig{output_data}&Output&8&Word sau giải mã.\\
+\sig{output_done}&Output&1&Pulse hoàn thành.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Tính đúng theo kiến trúc và quy ước giải mã}
+Thiết kế hiện tại dùng Hard Decision, bốn ACS, PM 5 bit với INF 31, PMU $4\times8$ bit và traceback 8 bước. Mỗi word được khởi tạo $(0,31,31,31)$; state cuối chọn theo minimum. Cần bảo toàn INF, dùng cùng lớp PM cho bốn ACS và phân biệt decision với decoded bit theo phương trình~\eqref{eq:ch3-tbu-read}. Các đặc điểm này thuộc kiến trúc đã mô tả, không phải tất cả đều được ghi chi tiết trong Requirement.
+
+MSB-first, thứ tự G1/G2, tie-breaking, input latch và hành vi enable/done là quy ước đề xuất cần khớp testbench. Đầu ra đúng được xác định bằng đường có Hamming Distance nhỏ nhất theo quy ước đã thống nhất, không bằng cam kết sửa mọi lỗi kênh. Mọi word 16 bit cần có hành vi xác định; X/Z không thuộc tập input nhị phân hợp lệ.
+\subsection{Reset và độc lập giao dịch}
+Theo giao thức đề xuất, reset hủy word dở dang, không phát done cho dữ liệu chưa hoàn thành. Enable trong Busy bị bỏ qua; không có hàng đợi. Mỗi word mới phải độc lập với metric, survivor và vùng thu bit trước đó. Latency, pulse width, cạnh về IDLE và reset chi tiết vẫn TBD như Mục~\ref{sec:ch4-timing}; không dùng chúng làm tiêu chí số cố định khi chưa chốt lịch RTL.
+\clearpage
+% Editorial group 2
+\section{PPA Design Requirements}\label{sec:ch5-ppa}
+\subsection{Ngưỡng bắt buộc và căn cứ đánh giá}
+Bảng~\ref{tab:ch5-ppa} ghi các giới hạn từ Requirement. Tần số được ưu tiên cao nhất trong đánh giá nhưng không loại bỏ giới hạn area/power. Tại 200 MHz, chu kỳ 5 ns là ràng buộc clock, không phải latency một giao dịch. Chưa có kết quả đo hoặc báo cáo synthesis/layout được xác nhận trong tài liệu này.
+% TODO -- Bảng PPA: cột Chỉ tiêu, Yêu cầu, Căn cứ kiểm tra, Kết quả.
+% Nguồn ngưỡng: Requirement. Chỉ điền kết quả từ report thực; hiện toàn bộ TBD.
+\begin{table}[H]\centering
+\caption{Yêu cầu PPA và trạng thái kết quả chưa xác nhận.}\label{tab:ch5-ppa}
+\begin{tabularx}{\linewidth}{@{}lp{.23\linewidth}Yl@{}}\toprule
+Chỉ tiêu&Yêu cầu&Căn cứ kiểm tra&Kết quả\\\midrule
+Frequency&$\geq200$ MHz&Timing report theo clock và corner thống nhất.&TBD\\
+Area&$\leq7000\,\mu\mathrm{m}^2$&Area report tại giai đoạn đánh giá được quy định.&TBD\\
+Power&$\leq1.5$ mW&Power report với activity và điều kiện đo xác định.&TBD\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Điều kiện công nghệ và phạm vi báo cáo}
+Cần xác nhận process/library, PVT, giai đoạn report trước hay sau route, clock uncertainty, input/output delay và tải ngoài. Phạm vi area là cell/core hay đại lượng khác còn TBD; không so sánh số liệu khác phạm vi. Phạm vi power gồm những thành phần nào, tần số đánh giá, activity window, nguồn activity và điều kiện reset/enable phải được ghi rõ. Không điền giá trị từ ví dụ công nghệ khác.
+
+Việc đáp ứng setup không thay thế kiểm tra hold, recovery/removal và các đường clock/reset liên quan. Path unconstrained hoặc timing exception chưa có căn cứ không được bỏ qua để kết luận đạt 200 MHz. Phương pháp xác định tần số cực đại và corner nghiệm thu cần thống nhất với yêu cầu môn học.
+\subsection{Các đường cần phân tích và hướng tối ưu}
+Đường PM qua add/compare/select, đường metric cuối qua TBD tới TBU và đường chọn Pj/bit tới cập nhật traceback là các ứng viên cần phân tích. Đường critical thực tế phụ thuộc register boundary và implementation; không khẳng định một đường là critical khi chưa có STA.
+
+Ưu tiên hạn chế logic dư, giữ độ rộng phù hợp và dùng enable để giảm cập nhật không cần thiết. Không tự thêm pipeline, đổi số ACS, thay kiểu bộ nhớ hoặc chèn clock gating vật lý để khớp ước lượng PPA chưa kiểm chứng. Mọi thay đổi kiến trúc cần đánh giá lại timing chức năng và quy ước đã chốt. Khi bổ sung report, ghi phiên bản RTL, công cụ, constraints và điều kiện chạy cùng kết quả ở Bảng~\ref{tab:ch5-ppa}.
+\clearpage
+% Editorial group 3
+\section{Functional Verification Requirements}\label{sec:ch5-verification}
+\subsection{Directed Test và kiểm tra tự động}
+Requirement yêu cầu Directed Test có kiểm tra tự động; không bắt buộc SVA. Testbench cần phân biệt cạnh gửi yêu cầu, thời điểm DUT chấp nhận theo giao thức và thời điểm lấy output. Scoreboard liên hệ đúng mỗi input được nhận với một kết quả, không chỉ kiểm tra done xuất hiện. Timeout nên được cấu hình sau khi có latency/lịch được chốt; không chọn một số chu kỳ tùy ý làm yêu cầu của DUT.
+
+Reference Model đề xuất mô tả thuật toán độc lập với lịch FSM nhưng dùng cùng encoder, điều kiện biên, bit ordering và tie-breaking. Có thể đối chiếu minimum với toàn bộ256 codeword để kiểm tra metric, song khi hòa phải áp dụng đúng quy tắc đường đi; chọn codeword có số nhị phân nhỏ nhất không mặc nhiên tương đương ưu tiên ACS/TBD.
+\subsection{Nhóm kiểm tra ở module và toàn hệ thống}
+Bảng~\ref{tab:ch5-tests} tóm tắt phạm vi để liên kết sang Vplan Excel riêng. Các hàng là yêu cầu/phương án kiểm tra, không phải kết quả pass hoặc báo cáo coverage.
+% TODO -- Ma trận kiểm chứng: cột Nhóm, Nội dung/đối chiếu. Nguồn Requirement và
+% đặc tả các module; mã testcase, người phụ trách, trạng thái chạy nằm trong Vplan Excel.
+\begin{table}[H]\centering
+\caption{Các nhóm kiểm tra cần đưa vào Verification Plan.}\label{tab:ch5-tests}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Nhóm&Nội dung và giá trị cần đối chiếu\\\midrule
+BMU&Bốn symbol; tám BM; reset và giữ output theo enable.\\
+ACS&Candidate, INF, tie, mapping bốn instance và cặp metric/decision.\\
+PMU&Hướng dịch, số lần ghi, mapping8 bước, giữ khi traceback.\\
+TBD/TBU&Minimum/tie, load, predecessor, decoded bit và thứ tự output.\\
+FSM/Giao thức&Reset từng pha, enable trong Busy/giữ cao, bit cuối, done và word liên tiếp.\\
+Giải mã toàn word&Codeword sạch, input có lỗi, trường hợp hòa; so với Reference Model.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Phạm vi dữ liệu và kiểm tra hồi quy}
+Đề xuất kiểm tra 256 codeword không lỗi và, nếu khả thi, toàn bộ 65.536 word nhận. Exhaustive input bổ sung cho Directed Test, không được coi là yêu cầu đã có trong đề bài hoặc bằng chứng tự động đạt coverage giao thức. Các phép đảo bit cần so với model chọn minimum; với word truncated không có tail, không cam kết mọi lỗi một bit đều khôi phục đúng dữ liệu phát ban đầu. Testbench giảng viên gồm file input/output phải được chạy theo đúng định dạng khi được cung cấp.
+\clearpage
+% Editorial group 4
+\section{Coverage and Acceptance Criteria}\label{sec:ch5-acceptance}
+\subsection{Yêu cầu Code Coverage}
+Requirement quy định 100\% Code Coverage của DUT cho các loại ở Bảng~\ref{tab:ch5-coverage}; FSM áp dụng khi thiết kế có FSM, như kiến trúc hiện tại. Chỉ số phải lấy từ report của phiên bản RTL được nghiệm thu, không từ ảnh ví dụ trong PDF yêu cầu.
+% TODO -- Bảng coverage: cột Loại, Mức yêu cầu, Phạm vi; ngưỡng từ Requirement.
+% Kết quả thực chưa có. Không thêm toggle/SVA/functional coverage như yêu cầu bắt buộc.
+\begin{table}[H]\centering
+\caption{Các loại coverage bắt buộc và mức yêu cầu.}\label{tab:ch5-coverage}
+\begin{tabularx}{\linewidth}{@{}lcY@{}}\toprule
+Loại&Yêu cầu&Phạm vi đánh giá\\\midrule
+Statement&100\%&Các câu lệnh DUT được công cụ ghi nhận.\\
+Branch&100\%&Các nhánh điều khiển trong DUT.\\
+FSM&100\%&Coverage FSM theo báo cáo công cụ; đối chiếu state/transition.\\
+Condition&100\%&Các điều kiện logic theo định nghĩa công cụ.\\
+Expression&100\%&Các biểu thức được công cụ phân tích.\\\bottomrule
+\end{tabularx}\end{table}
+Các bin chưa hit phải được phân tích nguyên nhân và bổ sung testcase khi reachable. Nếu có nhánh không thể đạt trong miền hoạt động hợp lệ, ghi bằng chứng và xin xác nhận cách đánh giá từ giảng viên; không tự loại bin hoặc đổi mẫu số để tuyên bố100\%. Functional coverage và SVA có thể hỗ trợ nếu được chọn, nhưng không được thay thế các loại bắt buộc hoặc ghi là yêu cầu mới của đề bài.
+\subsection{Điều kiện nghiệm thu và bằng chứng}
+Nghiệm thu chức năng cần kết quả so sánh tự động đúng trên bộ kiểm tra đã thống nhất, giao thức/reset đúng quy ước được chốt và không còn mismatch chưa xử lý. Coverage 100\% không tự chứng minh decoder đúng; ngược lại, pass một ví dụ hoặc duyệt toàn bộ input tĩnh chưa chứng minh các tình huống reset/enable. Nghiệm thu PPA cần đủ ba giới hạn cùng điều kiện report xác định ở Mục~\ref{sec:ch5-ppa}. Các mục timing/port/quy ước còn TBD phải được giải quyết trước khi chốt phiên bản.
+
+Bảng~\ref{tab:ch5-evidence} dành cho bằng chứng thực sau kiểm chứng; Vplan Excel và log/report gốc vẫn được quản lý riêng. Không điền pass, coverage, area hoặc power khi chưa thực hiện phép đo tương ứng.
+% TODO -- Bảng nghiệm thu: cột Hạng mục, Tiêu chí, Phiên bản RTL, Bộ test/công cụ,
+% Report/log, Kết quả, Người xác nhận; nhóm chức năng/giao thức/coverage/PPA/testbench
+% giảng viên. Nguồn report chạy thực; tất cả kết quả hiện TBD.
+\begin{table}[H]\centering
+\parbox[c][1cm][c]{\linewidth}{\mbox{}}
+\caption{Vị trí bổ sung bằng chứng và kết quả nghiệm thu (TBD).}\label{tab:ch5-evidence}
+\ifshowfigurenotes{\small\raggedright\noindent\textbf{TODO --- Bổ sung bảng: }
+Cột: hạng mục, tiêu chí, phiên bản RTL, bộ test/công cụ, report/log, kết quả, xác nhận. Hàng: chức năng, giao thức, từng loại coverage, PPA và testbench giảng viên. Nguồn: các lần chạy thực; kết quả hiện TBD.\par}\fi
+\end{table}
+\label{page:ch5-end}

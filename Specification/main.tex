@@ -1,0 +1,63 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{report}
+\usepackage{fontspec}
+\IfFontExistsTF{Liberation Serif}
+  {\setmainfont{Liberation Serif}}
+  {\setmainfont{Times New Roman}}
+\usepackage[vietnamese]{babel}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{float}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,array,graphicx,setspace,caption,fancyhdr,hyperref}
+\hypersetup{hidelinks}
+\setstretch{1.15}
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{3pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\renewcommand{\chaptername}{Chương}
+\pagestyle{fancy}
+\fancyhf{}\lhead{Viterbi Decoder}\rhead{Design Specification}\cfoot{\thepage}
+\setlength{\headheight}{15pt}
+\newcommand{\sig}[1]{\texttt{\detokenize{#1}}}
+% Draft switch: use \showfigurenotesfalse to hide all drawing instructions.
+\newif\ifshowfigurenotes
+\showfigurenotestrue
+% #1 file, #2 reserved height, #3 caption, #4 unique label, #5 drawing brief.
+\newcommand{\specfigure}[5]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{#1}{%
+    \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}%
+  }{\parbox[c][#2][c]{\linewidth}{\mbox{}}}%
+  \caption{#3}\label{#4}
+  \ifshowfigurenotes
+    \par\smallskip
+    {\small\raggedright\noindent\textbf{TODO --- Bổ sung hình: }
+    \texttt{\detokenize{#1}}. #5\par}
+  \fi
+  \end{figure}%
+}
+% Compatibility for any older two-argument calls; Chapter 1 uses specfigure.
+\newcommand{\placeholder}[2]{%
+  \begin{figure}[htbp]\centering
+  \IfFileExists{#1}{\includegraphics[width=.85\linewidth]{#1}}%
+  {\parbox[c][3cm][c]{.85\linewidth}{\mbox{}}}\caption{#2}\end{figure}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\input{Cover page.tex}
+\pagenumbering{roman}
+\input{loi_mo_dau.tex}
+% \input{Duty roster.tex}
+% \input{phan_cong.tex}
+\input{muc_luc.tex}
+\input{Chapter 1.tex}
+% Bỏ dấu % khi viết tiếp các chương:
+\input{Chapter 2.tex}
+\input{Chapter 3.tex}
+\input{Chapter 4.tex}
+\input{Chapter 5.tex}
+% \bibliographystyle{plain}
+% \bibliography{References}
+\end{document}

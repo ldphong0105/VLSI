@@ -7,3 +7,15 @@ __pycache__/
 transcript
 modelsim.ini
 work/
+
+# LaTeX temporary files; keep source, figures and the report PDF.
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv

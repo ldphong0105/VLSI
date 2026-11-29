@@ -1,0 +1,249 @@
+% Architecture chapter. Target: 12 pages including figure spaces and draft notes.
+% Sources: Requirement PDF; vlsi.docx; PROJECT_CONTEXT.md; Chapter 1.tex.
+% Internal names below are architectural aliases unless explicitly matched to RTL.
+% No cycle schedule, waveform or PPA result is asserted.
+\chapter{ARCHITECTURE}\label{ch:architecture}\label{page:ch2-start}
+\section{Architecture Overview}\label{sec:ch2-overview}
+\subsection{Lựa chọn kiến trúc Traceback}
+Kiến trúc kế thừa bản thiết kế \textit{vlsi.docx}: xử lý từng word 16 bit bằng Hard Decision Viterbi, lưu quyết định survivor rồi truy vết để khôi phục 8 bit. Các tham số thuật toán, mã trạng thái và điều kiện biên tuân theo Chương~\ref{ch:overview}. Phần này quy định cách phân chia phần cứng, kết nối dữ liệu và trách nhiệm điều khiển; mô tả logic từng module được dành cho chương tiếp theo.
+
+Mỗi giao dịch gồm Forward Processing và Backward Processing. Pha tiến tính bốn metric của lớp kế tiếp và lưu bốn decision cho từng symbol. Pha ngược bắt đầu từ state có metric cuối nhỏ nhất, đọc lịch sử quyết định theo state hiện hành để xác định predecessor. PMU là \textit{Path Memory Unit}, không phải bộ thanh ghi chứa Path Metric; hai loại lưu trữ phải được tách biệt khi tích hợp.
+\subsection{Tổ chức xử lý theo word}
+Bốn ACS làm việc song song trên cùng một symbol; tám symbol được xử lý tuần tự. Song song ở đây là bốn state tại một bước Trellis, không phải tám bước trong cùng một chu kỳ. Hình~\ref{fig:ch2-partition} dành cho phân chia kiến trúc và ranh giới giao dịch.
+
+Thiết kế hiện tại không có vùng đệm giao dịch kép hoặc hàng đợi. PMU được ghi trong pha tiến và đọc trong pha traceback của cùng word. Sau khi kết quả hoàn thành, metric của giao dịch kế tiếp được khởi tạo độc lập. Việc tiếp nhận input mới trong khi còn xử lý không thuộc chức năng đang đặc tả.
+% TODO -- Figures/ch2_01_partition.pdf
+% TODO -- Mục đích: xác định phạm vi của chín instance. Vẽ Datapath chứa BMU, 4 ACS, PMU, TBD, TBU; Control Path chứa FSM, chỉ số symbol/trace và thu output. Input 16 bit đi tới MUX ra symbol 2 bit; đầu ra 8 bit và done 1 bit. Phân biệt nhánh PM hồi tiếp 5 bit/state và decision 1 bit/state tới PMU. Các enable 1 bit và chỉ số 3 bit đi từ FSM. Chỉ chú giải pha tiến rồi pha ngược, không ghi số chu kỳ hoặc thêm module.
+\specfigure{Figures/ch2_01_partition.pdf}{4cm}{Phân chia Datapath, Control Path và hai pha xử lý theo word.}{fig:ch2-partition}{Mục đích: xác định phạm vi của chín instance. Vẽ Datapath chứa BMU, 4 ACS, PMU, TBD, TBU; Control Path chứa FSM, chỉ số symbol/trace và thu output. Input 16 bit đi tới MUX ra symbol 2 bit; đầu ra 8 bit và done 1 bit. Phân biệt nhánh PM hồi tiếp 5 bit/state và decision 1 bit/state tới PMU. Các enable 1 bit và chỉ số 3 bit đi từ FSM. Chỉ chú giải pha tiến rồi pha ngược, không ghi số chu kỳ hoặc thêm module.}
+\clearpage
+\subsection{Phân chia Datapath và Control Path}
+Datapath bao gồm nguồn word, MUX chọn symbol, BMU, bốn ACS, đường hồi tiếp metric, PMU, TBD và TBU. Control Path do FSM CONTROL điều phối; bộ đếm symbol, con trỏ traceback và logic thu bit kết quả thuộc trách nhiệm điều khiển trong bản thiết kế hiện tại. Không bổ sung một module controller hoặc một instance bộ nhớ mới chỉ để biểu diễn các chức năng này.
+
+Bảng~\ref{tab:ch2-ownership} mô tả quyền cập nhật ở mức kiến trúc. Quyền cập nhật không khẳng định vị trí thanh ghi cụ thể trong netlist. Đặc biệt, các metric hồi tiếp có thể sử dụng thanh ghi đầu ra ACS nếu RTL phù hợp; không đếm thêm một ngân hàng metric độc lập khi chưa có quyết định triển khai.
+% TODO -- Bảng quyền cập nhật: cột Dữ liệu, Chủ thể, Điều kiện chức năng.
+% Nguồn: instance table vlsi.docx và phân chia kiến trúc đã ghi trong PROJECT_CONTEXT.
+\begin{table}[H]\centering
+\caption{Trách nhiệm quản lý dữ liệu và điều khiển.}\label{tab:ch2-ownership}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}p{.23\linewidth}Y@{}}\toprule
+Dữ liệu&Chủ thể&Điều kiện chức năng\\\midrule
+Word đã nhận&Top (đề xuất chốt)&Giữ nguồn symbol ổn định trong giao dịch.\\
+Branch Metric&BMU&Cập nhật cho symbol được chọn.\\
+Path Metric&ACS và logic khởi tạo&Khởi tạo hoặc cập nhật đồng bộ cả bốn state.\\
+Survivor history&PMU&Ghi một decision/state cho mỗi symbol hoàn thành.\\
+Traceback state&TBU&Nạp best state, sau đó cập nhật predecessor.\\
+Chỉ số và thu kết quả&FSM CONTROL&Đếm đúng bước đã hoàn thành; thu bit đúng thứ tự.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Phân loại yêu cầu và quyết định kiến trúc}
+Độ rộng các cổng top, cấu hình mã và giới hạn PPA xuất phát từ Requirement. Bốn ACS, PMU $4\times8$ bit, metric 5 bit và FSM bảy trạng thái là cấu trúc đang sử dụng trong bản thiết kế. MSB-first, xử lý hòa metric, chốt input và giao thức enable/done là các quy ước đề xuất được giữ nhất quán với Chương~\ref{ch:overview}, chưa được nâng thành ràng buộc của đề bài.
+
+Việc lấy mẫu, cập nhật thanh ghi và phát enable phải được xác định tại cạnh clock trong đặc tả chi tiết. Trong chương này, các từ ``sau'', ``trước'' hoặc ``hoàn thành'' thể hiện thứ tự phụ thuộc dữ liệu. Chúng không xác lập số chu kỳ giữa hai sự kiện. Mọi giá trị latency, throughput và độ dài pha chưa đủ căn cứ đều để TBD.
+\clearpage
+\section{Detailed Block Diagram}\label{sec:ch2-connections}
+\subsection{Kết nối tổng thể bên trong top}
+Hình~\ref{fig:ch2-detail} dành cho kết nối đủ chín instance cùng MUX và các đường hồi tiếp. Sơ đồ này mở rộng hình tổng quan ở Chương~\ref{ch:overview}, tập trung vào các bus nội bộ thay vì lặp lại giao thức bên ngoài. Tên port top phải giữ nguyên Bảng~\ref{tab:ch1-io}; tên nội bộ cần được đối chiếu với RTL trước khi chốt.
+
+Dữ liệu đi từ MUX symbol đến BMU, rồi tới các ACS theo cặp nhánh xác định. Đường metric mới quay về nguồn metric tiền nhiệm; các decision đi tới PMU. TBD quan sát metric cuối để tạo best state, còn TBU đọc PMU để phục hồi thông tin. FSM tạo enable và chỉ số chọn, nhận trạng thái traceback để thu bit vào kết quả 8 bit theo bản thiết kế.
+% TODO -- Figures/ch2_02_detail.pdf
+% TODO -- Mục đích: đủ căn cứ nối dây RTL. Vẽ một BMU, u\_acs1--u\_acs4, PMU, TBD, TBU, u\_fsm\_ctrl và các MUX chọn symbol/khởi tạo. Gắn 6 port top đúng tên/bit ở Bảng~\ref{tab:ch1-io}. BMU có 8 output 2 bit; nối cặp nhánh/PM theo Bảng~\ref{tab:ch2-acs-map}. Hồi tiếp 4 PM 5 bit; ACS tới PMU bằng 4 decision 1 bit; PMU tới TBU bằng P0--P3 mỗi bus 8 bit; PM tới TBD; best\_state 2 bit tới TBU. Trace pointer và symbol counter 3 bit, enable/load 1 bit từ FSM; tb\_reg 2 bit về FSM để thu dữ liệu. Vẽ hướng tất cả bus, clk/rstn tới module tuần tự, TBD tổ hợp. Đánh dấu input register là đề xuất, tên nội bộ chưa chốt.
+\specfigure{Figures/ch2_02_detail.pdf}{7cm}{Kết nối chi tiết các instance bên trong viterbi\_top.}{fig:ch2-detail}{Mục đích: đủ căn cứ nối dây RTL. Vẽ một BMU, u\_acs1--u\_acs4, PMU, TBD, TBU, u\_fsm\_ctrl và các MUX chọn symbol/khởi tạo. Gắn 6 port top đúng tên/bit ở Bảng~\ref{tab:ch1-io}. BMU có 8 output 2 bit; nối cặp nhánh/PM theo Bảng~\ref{tab:ch2-acs-map}. Hồi tiếp 4 PM 5 bit; ACS tới PMU bằng 4 decision 1 bit; PMU tới TBU bằng P0--P3 mỗi bus 8 bit; PM tới TBD; best\_state 2 bit tới TBU. Trace pointer và symbol counter 3 bit, enable/load 1 bit từ FSM; tb\_reg 2 bit về FSM để thu dữ liệu. Vẽ hướng tất cả bus, clk/rstn tới module tuần tự, TBD tổ hợp. Đánh dấu input register là đề xuất, tên nội bộ chưa chốt.}
+\subsection{Ranh giới clock và reset}
+BMU, ACS, PMU, TBU và FSM có giao diện clock/reset trong tài liệu gốc; TBD là tổ hợp, không cần clock hoặc reset riêng. MUX cũng là logic chọn tổ hợp. Toàn hệ thống dùng cùng \sig{clk}; việc tạo clock thứ hai hoặc thêm clock gating chuyên dụng chưa nằm trong kiến trúc xác nhận. Các đường reset nội bộ phải quy về \sig{rstn} tích cực thấp, dù bản Word dùng một số tên khác nhau.
+\clearpage
+\subsection{Ánh xạ BMU tới bốn ACS}
+Bảng~\ref{tab:ch2-acs-map} là hợp đồng kết nối giữa mã trạng thái, nhãn nhánh và cổng ứng viên A/B. Ký hiệu $PM_t(j)$ chỉ metric của state $S_j$ tại lớp $t$; $h_n$ chỉ Branch Metric của nhánh $n$ cho symbol hiện hành. Mọi ACS của một bước phải dùng cùng một vector $PM_t$; không sử dụng lẫn metric mới của state đã cập nhật và metric cũ của state chưa cập nhật.
+% TODO -- Bảng ánh xạ: cột Instance, Đích, A, B; 4 hàng ACS.
+% Dữ liệu từ bảng Trellis Chương 1 và instance table vlsi.docx, không từ waveform giả định.
+\begin{table}[H]\centering
+\caption{Phân phối nhánh và metric tiền nhiệm tới các ACS.}\label{tab:ch2-acs-map}
+\begin{tabular}{@{}llll@{}}\toprule
+Instance&Đích&Ứng viên A&Ứng viên B\\\midrule
+\sig{u_acs1}&$S_0$&$f(PM_t(0),h_1)$&$f(PM_t(1),h_2)$\\
+\sig{u_acs2}&$S_1$&$f(PM_t(2),h_5)$&$f(PM_t(3),h_6)$\\
+\sig{u_acs3}&$S_2$&$f(PM_t(0),h_3)$&$f(PM_t(1),h_4)$\\
+\sig{u_acs4}&$S_3$&$f(PM_t(2),h_7)$&$f(PM_t(3),h_8)$\\\bottomrule
+\end{tabular}\end{table}
+Hàm $f$ là phép cộng bảo toàn INF được định nghĩa tại Mục~\ref{sec:algorithm}. Bốn output metric có cùng lớp thời gian $t+1$, còn decision tương ứng phải được ghi vào lịch sử của state đích, không phải state tiền nhiệm. Quy ước đề xuất A=0, B=1 cũng phải được sử dụng tại TBU.
+\subsection{Kết nối PMU, TBD và TBU}
+PMU nhận bốn decision 1 bit và xuất P0--P3, mỗi bus 8 bit. TBU dùng state 2 bit để chọn một bus, sau đó dùng \sig{trace_ptr} 3 bit để đọc decision của bước cần truy vết. Best state từ TBD chỉ được nạp khi bốn metric cuối đã hợp lệ; không nạp theo biến động tổ hợp của TBD trong Forward Processing.
+
+TBD chỉ quyết định nơi bắt đầu traceback. Module này không tự đọc survivor memory và không trực tiếp cung cấp byte output. TBU tạo chuỗi state tiền nhiệm; logic thu kết quả phải lấy bit thông tin từ state hiện tại trước khi state đổi, theo phương trình~\eqref{eq:ch1-traceback}.
+\subsection{Hợp đồng trao đổi giữa các khối}
+Ba điều kiện tích hợp phải được bảo đảm: BM đúng symbol trước khi ACS sử dụng; decision đúng bước trước khi PMU ghi; metric và survivor cuối cùng hợp lệ trước khi TBU nạp best state. Nếu các thanh ghi hai phía cùng cập nhật tại một cạnh, phía nhận sẽ quan sát giá trị trước cạnh theo ngữ nghĩa logic tuần tự. Vì vậy không suy ra việc ``ghi đồng thời'' đồng nghĩa với truyền được dữ liệu vừa tính tại chính cạnh đó. Lịch cụ thể cần được chốt với RTL.
+\clearpage
+\section{Module Instance Table}\label{sec:ch2-instances}
+\subsection{Danh sách các instance}
+Bảng~\ref{tab:ch2-instances} giữ các tên instance trong bản Word. Bảng liệt kê chín thực thể con; \sig{viterbi_top} là cấp tích hợp, không được cộng thêm vào số instance con. Các tên \sig{bmu}, \sig{pmu}, \sig{tbd}, \sig{tbu} có thể trùng tên module trong bản thiết kế, nhưng không vì vậy mà thay đổi tên port top.
+% TODO -- Bảng instance: cột Instance, Module, Loại, Vai trò; 9 hàng theo
+% vlsi.docx. Tên module/port cuối cùng cần kiểm tra RTL; không điền cell count hoặc area.
+\begin{table}[H]\centering
+\caption{Các instance con và phân loại chức năng.}\label{tab:ch2-instances}
+\begin{tabularx}{\linewidth}{@{}llp{.15\linewidth}Y@{}}\toprule
+Instance&Module&Loại&Vai trò\\\midrule
+\sig{u_fsm_ctrl}&\sig{fsm_control}&Tuần tự&Trình tự pha, chỉ số và thu kết quả.\\
+\sig{bmu}&\sig{bmu}&Tuần tự&Tám Branch Metric cho symbol hiện hành.\\
+\sig{u_acs1}&\sig{acs}&Tuần tự&Metric và survivor cho $S_0$.\\
+\sig{u_acs2}&\sig{acs}&Tuần tự&Metric và survivor cho $S_1$.\\
+\sig{u_acs3}&\sig{acs}&Tuần tự&Metric và survivor cho $S_2$.\\
+\sig{u_acs4}&\sig{acs}&Tuần tự&Metric và survivor cho $S_3$.\\
+\sig{pmu}&\sig{pmu}&Tuần tự&Lịch sử decision $4\times8$ bit.\\
+\sig{tbd}&\sig{tbd}&Tổ hợp&Chọn state có metric cuối nhỏ nhất.\\
+\sig{tbu}&\sig{tbu}&Tuần tự&Nạp state và truy về predecessor.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Phạm vi của logic tích hợp}
+Các module có nhãn tuần tự sử dụng cạnh lên clock và reset tích cực thấp; bảng không xác định số tầng pipeline bên trong. Đặc biệt, ACS trong bản gốc có các giá trị tạm \sig{suma}, \sig{sumb}, nhưng chưa đủ thông tin để kết luận phép cộng và phép chọn kết thúc cùng một chu kỳ.
+
+MUX symbol, logic chọn khởi tạo metric và kết nối hồi tiếp thuộc top. Thanh ghi input đề xuất, thanh ghi kết quả và các bộ đếm phải có chủ thể cập nhật duy nhất. Khi đặc tả RTL chi tiết, cần kiểm tra việc ghép output đang thuộc FSM CONTROL để tránh thêm một khối tích hợp khác cùng điều khiển output.
+\subsection{Quy tắc chuẩn hóa tên nội bộ}
+Bản Word sử dụng xen kẽ h/hd, \sig{rstn}/\sig{rst_n}, \sig{best_sta}/\sig{best_state} và \sig{tbu_state}/\sig{tbu_load_state}. Các tên thống nhất ở mục tiếp theo là bí danh kiến trúc để đọc tài liệu; chưa phải lệnh đổi tên port module con. Bảng ánh xạ chính thức phải được hoàn tất khi có RTL đối chiếu. Các cổng top vẫn tuân đúng Requirement trong mọi trường hợp.
+\clearpage
+\section{Internal Signal Specification}\label{sec:ch2-signals}
+\subsection{Nhóm dữ liệu tính toán và lưu trữ}
+Bảng~\ref{tab:ch2-data-signals} quy định ý nghĩa và độ rộng kiến trúc. Một ``vector bốn metric'' là bốn giá trị 5 bit độc lập; không bắt buộc RTL đóng gói thành bus 20 bit. Tương tự, tám Branch Metric có thể được nối bằng tám port 2 bit. Không thay đổi cách đóng gói khi chưa kiểm tra module gốc.
+% TODO -- Bảng bus dữ liệu: cột Bí danh, Bit, Nguồn tới đích/ý nghĩa.
+% Nguồn: độ rộng trong PROJECT_CONTEXT và sơ đồ vlsi.docx.
+\begin{table}[H]\centering
+\caption{Các đường dữ liệu nội bộ ở mức kiến trúc.}\label{tab:ch2-data-signals}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.14\linewidth}Y@{}}\toprule
+Bí danh&Độ rộng&Nguồn, đích và ý nghĩa\\\midrule
+\sig{input_word}&16 bit&Thanh ghi input đề xuất tới MUX symbol.\\
+\sig{symbol}&2 bit&MUX tới BMU; một symbol của word.\\
+$h_1,\ldots,h_8$&$8\times2$ bit&BMU tới các ACS theo Bảng~\ref{tab:ch2-acs-map}.\\
+$PM(0),\ldots,PM(3)$&$4\times5$ bit&Metric hiện hành tới ACS và TBD.\\
+$PM_{next}(j)$&5 bit/state&Kết quả ACS cho lớp tiếp theo.\\
+$d(0),\ldots,d(3)$&$4\times1$ bit&ACS tới PMU, decision của state đích.\\
+P0, P1, P2, P3&$4\times8$ bit&PMU tới TBU, lịch sử decision.\\
+\sig{best_state}&2 bit&TBD tới TBU, chỉ có ý nghĩa sử dụng khi pha tiến kết thúc.\\
+\sig{tb_reg}&2 bit&State truy vết tại TBU; bản gốc đưa về FSM.\\
+$\widehat u_k$&1 bit&Giá trị logic từ MSB state trước cập nhật; không bắt buộc là port mới.\\
+\sig{decoded_word}&8 bit&Vùng thu kết quả thuộc trách nhiệm FSM; cách tổ chức RTL TBD.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Ý nghĩa hợp lệ của metric và decision}
+Một metric có thể bằng INF dù bus chứa số nhị phân hoàn toàn xác định. Đây là tính không hợp lệ về đường đi, không phải giá trị X/Z và cũng không phải tín hiệu valid bổ sung. Nếu cả hai candidate INF, metric đích vẫn INF; decision của state đó chưa biểu diễn một đường sống sót hữu hạn.
+
+Mỗi decision chỉ có ý nghĩa cùng state đích và bước Trellis của nó. Ghi đủ bốn bit nhưng sai lớp thời gian vẫn gây lỗi traceback. Đặc tả tích hợp vì vậy phải kiểm tra sự đồng bộ của vector metric, vector decision và chỉ số symbol, thay vì chỉ so sánh độ rộng từng dây.
+\clearpage
+\subsection{Nhóm điều khiển, enable và chỉ số}
+Các tín hiệu Bảng~\ref{tab:ch2-control-signals} tồn tại nội bộ. Không có yêu cầu đưa chúng ra top để giám sát hoặc bắt tay với nguồn dữ liệu. Tên \sig{transaction_init} bên dưới là bí danh cho hành động khởi tạo giao dịch; cơ chế mã hóa thành tín hiệu hoặc điều kiện FSM chưa chốt.
+% TODO -- Bảng điều khiển: cột Bí danh, Bit, Tác dụng; đối chiếu tên/độ rộng với
+% RTL. Các reset value, ưu tiên và cạnh cập nhật chưa có dữ liệu phải để TBD.
+\begin{table}[H]\centering
+\caption{Các điều khiển và chỉ số phục vụ một giao dịch.}\label{tab:ch2-control-signals}
+\begin{tabularx}{\linewidth}{@{}lcY@{}}\toprule
+Bí danh&Bit&Tác dụng kiến trúc\\\midrule
+\sig{bmu_en}&1&Cho phép BMU cập nhật metric cho symbol chọn.\\
+\sig{acs_en}&1&Cho phép bốn ACS thực hiện bước cập nhật.\\
+\sig{pmu_en}&1&Cho phép lưu bốn decision của một bước.\\
+\sig{tbu_load_state}&1&Nạp best state trước khi truy vết.\\
+\sig{tbu_en}&1&Cho phép thực hiện một bước truy vết.\\
+\sig{cnt_symbol}&3&Chọn symbol 0--7; cạnh tăng TBD.\\
+\sig{trace_ptr}&3&Chọn decision 7--0; cạnh giảm TBD.\\
+\sig{transaction_init}&1&Khái niệm điều khiển khởi tạo metric mỗi word.\\
+\sig{busy}&1&Điều kiện FSM đang xử lý, không phải port top.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Clock, reset và giữ trạng thái}
+Một domain clock đủ cho kiến trúc hiện tại. Reset bất đồng bộ phải đưa FSM về trạng thái chờ và hủy giao dịch theo phương án Chương~\ref{ch:overview}; reset giá trị thanh ghi chi tiết vẫn phải chốt trong đặc tả module. Khởi tạo giao dịch không được phụ thuộc việc phát lại reset ngoài cho từng word: metric phải trở về $(0,31,31,31)$ khi bắt đầu word mới.
+
+Enable có tác dụng kiểm soát cập nhật thanh ghi; khi không được phép cập nhật, trạng thái cần giữ nguyên theo chức năng của khối. Đối với TBU, nạp best state và truy vết là hai hành động khác nhau. Cơ chế ưu tiên khi đồng thời xuất hiện load và enable còn TBD; FSM cần tránh phát hai yêu cầu mâu thuẫn cho đến khi hợp đồng module được xác định.
+\subsection{Các trường cần hoàn thiện khi có RTL}
+Tên port, giá trị reset, mã FSM, cạnh cập nhật và ưu tiên điều khiển còn TBD. Bảng~\ref{tab:ch2-rtl-pending} dành cho đối chiếu khi có RTL; không suy các mục này chỉ từ sơ đồ khối.
+% TODO -- Bảng đối chiếu tín hiệu với RTL: chừa vị trí để người dùng hoàn thiện.
+% TODO -- Cột: module, bí danh tài liệu, port RTL, hướng, bit, reset, enable,
+% TODO -- cạnh cập nhật, trạng thái xác nhận. Hàng: từng tín hiệu của BMU, 4 ACS,
+% TODO -- PMU, TBD, TBU và FSM. Nguồn: RTL thực tế và quyết định đã xác nhận;
+% TODO -- chưa có RTL, không tự điền tên port hay timing. Dữ liệu hiện tại TBD.
+\begin{table}[H]\centering
+\parbox[c][1cm][c]{\linewidth}{\mbox{}}
+\caption{Vị trí bổ sung bảng đối chiếu tín hiệu với RTL (TBD).}\label{tab:ch2-rtl-pending}
+\ifshowfigurenotes
+{\small\raggedright\noindent\textbf{TODO --- Bổ sung bảng: }
+Cột: module, bí danh, port RTL, hướng, bit, reset, enable, cạnh cập nhật, xác nhận.
+Hàng: các tín hiệu của BMU, bốn ACS, PMU, TBD, TBU và FSM.
+Nguồn: RTL thực tế và quyết định đã xác nhận; dữ liệu hiện tại TBD.\par}
+\fi
+\end{table}
+\clearpage
+\section{Data Path Architecture}\label{sec:ch2-datapath}
+\subsection{Nguồn dữ liệu và MUX chọn symbol}
+Phương án đề xuất chốt \sig{input_data} tại cạnh chấp nhận yêu cầu, tạo nguồn ổn định cho toàn bộ Forward Processing. Nếu RTL không có thanh ghi này, cần xác nhận một yêu cầu giữ input ngoài trong suốt xử lý; không được mặc nhiên coi hai giao thức tương đương. Hình~\ref{fig:ch2-forward} dành cho đường dữ liệu pha tiến và vị trí cần xác định thanh ghi.
+
+Theo quy ước MSB-first đang đề xuất, với chỉ số symbol $k=0,\ldots,7$:
+\begin{equation}\label{eq:ch2-symbol-select}
+r_k=\mathrm{input\_word}[15-2k:14-2k].
+\end{equation}
+Đây là ký hiệu toán cho cặp bit chọn, không phải mã RTL. BMU phải quan sát đúng cặp bit và bộ đếm không được chuyển sang symbol tiếp theo trước khi dữ liệu của symbol hiện tại đã được các khối phụ thuộc sử dụng.
+% TODO -- Figures/ch2_03_forward.pdf
+% TODO -- Mục đích: làm rõ một bước Trellis dùng một vector PM cũ. Vẽ word 16 bit qua MUX chọn bằng cnt\_symbol 3 bit, ra symbol 2 bit tới BMU; tám BM 2 bit phân phối tới 4 ACS. Hai nguồn PM 5 bit của mỗi ACS lấy theo Bảng~\ref{tab:ch2-acs-map}. Đầu ra mỗi ACS gồm PM 5 bit và decision 1 bit. Chỉ ra logic chọn khởi tạo (0,31,31,31), vùng PM cũ/mới và PMU. Ranh giới thanh ghi cụ thể, enable và số tầng cộng/chọn ghi TBD; không thêm hai ngân hàng PM khi chưa xác nhận RTL.
+\specfigure{Figures/ch2_03_forward.pdf}{4cm}{Đường symbol, Branch Metric và hồi tiếp Path Metric.}{fig:ch2-forward}{Mục đích: làm rõ một bước Trellis dùng một vector PM cũ. Vẽ word 16 bit qua MUX chọn bằng cnt\_symbol 3 bit, ra symbol 2 bit tới BMU; tám BM 2 bit phân phối tới 4 ACS. Hai nguồn PM 5 bit của mỗi ACS lấy theo Bảng~\ref{tab:ch2-acs-map}. Đầu ra mỗi ACS gồm PM 5 bit và decision 1 bit. Chỉ ra logic chọn khởi tạo (0,31,31,31), vùng PM cũ/mới và PMU. Ranh giới thanh ghi cụ thể, enable và số tầng cộng/chọn ghi TBD; không thêm hai ngân hàng PM khi chưa xác nhận RTL.}
+\subsection{Đường metric và khởi tạo}
+Bốn metric khởi tạo tương ứng duy nhất với state 00 hợp lệ. Trong bước xử lý, mỗi ACS đọc hai metric tiền nhiệm theo Bảng~\ref{tab:ch2-acs-map}, cộng BM, so sánh và chọn metric đích. Vector metric mới chỉ thay thế vector cũ theo một ranh giới cập nhật thống nhất; không có cập nhật state nối tiếp làm thay đổi bài toán Viterbi.
+
+Đường khởi tạo có thể được biểu diễn bằng MUX tại nguồn hồi tiếp như bản thiết kế. Chưa chốt MUX tác động tại đầu vào hay có load khởi tạo trong thanh ghi metric; hai cách thể hiện phải được đối chiếu RTL, không đồng thời bổ sung cả hai như một yêu cầu phần cứng mới.
+\clearpage
+\subsection{Bộ nhớ decision và quan hệ lớp thời gian}
+Mỗi Pj dịch phải và nhận decision mới tại MSB khi ghi. Sau $n$ lần ghi ($1\leq n\leq8$), decision của bước $k<n$ nằm tại vị trí $8-n+k$. Chỉ sau lần ghi thứ tám mới có quan hệ trực tiếp $P_j[k]=d_k(j)$. Bảng~\ref{tab:ch2-memory-map} xác định ánh xạ cuối Forward Processing, không áp dụng nguyên dạng khi PMU mới ghi một phần word.
+% TODO -- Bảng ánh xạ bộ nhớ: cột Vị trí, Bước/lớp, Ý nghĩa; dữ liệu suy từ
+% phép dịch phải đưa bit mới vào MSB của vlsi.docx, không từ mô phỏng.
+\begin{table}[H]\centering
+\caption{Ánh xạ lịch sử sau tám lần ghi PMU.}\label{tab:ch2-memory-map}
+\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+Vị trí&Bước và lớp đích&Ý nghĩa\\\midrule
+Pj[7]&$k=7$, $t=8$&Decision mới nhất của state $S_j$.\\
+Pj[$k$]&$k=0,\ldots,7$&Decision để quay từ lớp $k+1$ về lớp $k$.\\
+Pj[0]&$k=0$, $t=1$&Decision cũ nhất còn lưu của word.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Chọn state cuối và truy vết}
+TBD chọn best state từ vector metric cuối. TBU nạp state này, chọn Pj theo state hiện hành và đọc bit tại \sig{trace_ptr}. Ở bước $k$, bit giải mã bằng MSB của state lớp $k+1$, còn predecessor bằng ghép LSB state hiện hành với decision vừa đọc. Hình~\ref{fig:ch2-backward} dành cho đường đọc và thu kết quả.
+% TODO -- Figures/ch2_04_backward.pdf
+% TODO -- Mục đích: tránh nhầm decision với decoded bit. Vẽ P0--P3 mỗi bus 8 bit tới MUX chọn theo tb\_reg 2 bit, tiếp theo đọc vị trí trace\_ptr 3 bit ra decision 1 bit. Best\_state 2 bit qua điều khiển load tới TBU. Nối LSB state và decision thành predecessor 2 bit; lấy MSB state trước cập nhật làm decoded bit 1 bit tới vùng thu kết quả 8 bit thuộc FSM. Chỉ rõ pointer 7 về 0, vị trí output 7-k theo MSB-first đề xuất. Không dùng Pj như byte output, không vẽ waveform.
+\specfigure{Figures/ch2_04_backward.pdf}{3.2cm}{Đường đọc survivor memory và tập hợp bit thông tin.}{fig:ch2-backward}{Mục đích: tránh nhầm decision với decoded bit. Vẽ P0--P3 mỗi bus 8 bit tới MUX chọn theo tb\_reg 2 bit, tiếp theo đọc vị trí trace\_ptr 3 bit ra decision 1 bit. Best\_state 2 bit qua điều khiển load tới TBU. Nối LSB state và decision thành predecessor 2 bit; lấy MSB state trước cập nhật làm decoded bit 1 bit tới vùng thu kết quả 8 bit thuộc FSM. Chỉ rõ pointer 7 về 0, vị trí output 7-k theo MSB-first đề xuất. Không dùng Pj như byte output, không vẽ waveform.}
+\subsection{Tập hợp và công bố kết quả}
+Traceback phục hồi từ bit thông tin cuối về bit đầu. Theo MSB-first, bước $k$ ghi $\widehat u_k$ vào vị trí $7-k$ của word kết quả; bước đầu traceback ghi bit 0 và bước cuối ghi bit 7. Có thể dùng ghi theo vị trí hoặc dịch tích lũy tương đương sau khi kiểm tra thứ tự; cấu trúc RTL cụ thể chưa chốt. Khi xuất kết quả, phải bảo đảm bit thu cuối đã nằm trong word được công bố, tránh đọc giá trị thanh ghi trước cạnh làm mất bit này.
+\clearpage
+\section{Control Path Architecture}\label{sec:ch2-control}
+\subsection{Vai trò và trình tự của FSM}
+FSM CONTROL duy trì quyền sử dụng datapath cho một giao dịch. Pha xử lý gồm các trạng thái trong Bảng~\ref{tab:ch2-fsm-roles}. Bảng mô tả hành động chức năng và điều kiện dữ liệu cần đạt; không phải bảng output Moore/Mealy hoặc lịch phát enable đã được xác nhận.
+% TODO -- Bảng trách nhiệm FSM: State, Hành động/điều kiện. 7 hàng từ kiến trúc
+% hiện tại; số chu kỳ, mã state và các mức enable từng cạnh vẫn TBD.
+\begin{table}[H]\centering
+\caption{Trách nhiệm chức năng của bảy trạng thái FSM.}\label{tab:ch2-fsm-roles}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Trạng thái&Hành động và điều kiện chức năng\\\midrule
+IDLE&Chờ yêu cầu; chuẩn bị khởi tạo word khi được chấp nhận.\\
+LOAD\_HD&Chọn symbol và tạo BM tương ứng.\\
+ADD\_HD&Tính ứng viên và chọn PM/decision cho bốn state.\\
+WRITE\_PATH&Lưu bốn decision; xác định còn symbol tiếp theo hay đã đủ tám.\\
+BEST\_STATE&Cho phép sử dụng metric cuối, chọn và nạp state bắt đầu traceback.\\
+TRACEBACK&Đọc lịch sử, thu decoded bit và cập nhật predecessor cho đủ tám bước.\\
+OUTPUT&Công bố word hoàn chỉnh và pulse done trước khi trở về IDLE.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Bộ đếm symbol và con trỏ traceback}
+\sig{cnt_symbol} 3 bit biểu diễn 0--7. Chỉ số này xác định symbol đang xử lý, không tự biểu diễn số lượng symbol đã hoàn thành theo miền 0--8. Điều kiện kết thúc phải xét lần hoàn thành của symbol cuối trước khi tăng gây wrap về 0. Một bộ đếm số lượng 0--8 nếu được lựa chọn sẽ cần cách mã hóa khác; chưa bổ sung bộ đếm đó vào kiến trúc.
+
+Tương tự, \sig{trace_ptr} bắt đầu ở 7 và giảm về 0 theo bước truy vết đã hoàn thành. Tại 0, FSM phải thu bit cuối rồi kết thúc, không cho một phép giảm không kiểm soát làm con trỏ quay về 7 và đọc lại lịch sử. Cạnh thay đổi chỉ số phải thống nhất với cạnh đọc, thu bit và cập nhật state.
+\subsection{Điều kiện trạng thái chờ}
+Busy có thể được hiểu là FSM không ở IDLE; đây là định nghĩa chức năng nội bộ. Cạnh nhận giao dịch tiếp theo phải được xác định từ lịch OUTPUT về IDLE, không suy rằng quan sát pulse done luôn đồng nghĩa đã sẵn sàng nhận tại cùng cạnh đó. Giao thức cuối cùng cần khớp Chương~\ref{ch:overview} và testbench.
+\clearpage
+\subsection{Quan hệ enable và sự kiện hoàn thành}
+Enable phải tạo đúng số lần cập nhật có ý nghĩa, không nhất thiết chỉ dựa vào việc một trạng thái FSM đang được giữ. Nếu một state tồn tại nhiều chu kỳ, một enable mức cao có thể gây ghi lặp PMU hoặc truy vết quá số bước. Khi lập đặc tả module, cần xác định enable là điều kiện cập nhật cho mỗi cạnh hay chỉ được phát khi dữ liệu của bước đã sẵn sàng.
+
+Các quan hệ bắt buộc về dữ liệu là: chọn symbol trước BM hợp lệ; BM và vector PM cũ trước quyết định ACS; decision trước ghi PMU; đủ PM/survivor trước nạp best state; state hiện tại trước thu decoded bit; đủ word trước công bố output. Hình~\ref{fig:ch2-phase} chỉ dành cho trình bày những mốc cần được kiểm chứng, không áp đặt khoảng cách chu kỳ giữa chúng.
+% TODO -- Figures/ch2_05_phase.pdf
+% TODO -- Mục đích: hướng dẫn bổ sung timing khi có lịch RTL. Các dòng cần thể hiện: clk, rstn, bmu\_en, acs\_en, pmu\_en, tbu\_load\_state, tbu\_en, output\_done (1 bit); symbol 2 bit; PM 5 bit/state; decision 1 bit/state; best\_state và tb\_reg 2 bit; cnt\_symbol và trace\_ptr 3 bit; output 8 bit. Đánh dấu BM hợp lệ, PM/decision hợp lệ, ghi survivor cuối, nạp best state, đọc/thu bit trước cập nhật state, thu bit cuối và xuất kết quả. Chỉ ghi quan hệ trước/sau, reset hủy và enable giữ; không tự vẽ waveform hoặc gán số chu kỳ, latency và độ dài pulse còn TBD.
+\specfigure{Figures/ch2_05_phase.pdf}{4cm}{Các mốc phụ thuộc dữ liệu giữa Forward Processing và Traceback.}{fig:ch2-phase}{Mục đích: hướng dẫn bổ sung timing khi có lịch RTL. Các dòng cần thể hiện: clk, rstn, bmu\_en, acs\_en, pmu\_en, tbu\_load\_state, tbu\_en, output\_done (1 bit); symbol 2 bit; PM 5 bit/state; decision 1 bit/state; best\_state và tb\_reg 2 bit; cnt\_symbol và trace\_ptr 3 bit; output 8 bit. Đánh dấu BM hợp lệ, PM/decision hợp lệ, ghi survivor cuối, nạp best state, đọc/thu bit trước cập nhật state, thu bit cuối và xuất kết quả. Chỉ ghi quan hệ trước/sau, reset hủy và enable giữ; không tự vẽ waveform hoặc gán số chu kỳ, latency và độ dài pulse còn TBD.}
+\subsection{Khởi tạo và hủy giao dịch}
+Reset ngoài có ưu tiên hủy giao dịch theo giao thức đề xuất. Sau khi nhả reset, chỉ một yêu cầu được chấp nhận ở trạng thái chờ mới bắt đầu xử lý; không tiếp tục một word bị hủy. Việc xóa PMU đầu word có thể là yêu cầu reset nội bộ hoặc được thay bằng ghi đè đủ tám bước nếu chứng minh không đọc dữ liệu cũ; lựa chọn thực tế chưa chốt và không được thay đổi mặc nhiên.
+
+Enable ngoài trong Busy bị bỏ qua theo đề xuất, không tác động trực tiếp đến các enable module. Nếu enable còn cao sau khi FSM trở về IDLE, giao thức lấy mẫu mức có thể nhận word mới. Cần xác nhận cơ chế tái kích hoạt trước khi lập bảng chuyển trạng thái theo chu kỳ; không tự thêm mạch phát hiện cạnh hoặc hàng đợi.
+\clearpage
+\section{Architectural Design Considerations}\label{sec:ch2-considerations}
+\subsection{Độ rộng dữ liệu và chi phí lưu trữ}
+Với tám symbol Hard Decision, $BM\leq2$ và metric hữu hạn không vượt $8\times2=16$. Metric 5 bit cùng INF=31 đủ cho phạm vi này mà không cần chuẩn hóa metric liên tục. Phép cộng INF phải được bảo vệ; không dùng phép cộng modulo 32 để cập nhật đường không hợp lệ. Bốn metric cần 20 bit dữ liệu logic; PMU cần 32 bit decision. Đây không phải tổng số flip-flop hoặc area của thiết kế vì còn BM, candidate register, FSM, chỉ số và dữ liệu giao dịch.
+\subsection{Bốn ACS song song và lựa chọn Traceback}
+Bốn ACS xử lý bốn đích trong cùng bước, giảm yêu cầu chia sẻ phép cộng/so sánh qua nhiều lượt state. Chi phí là bốn đường tính toán và fan-out của metric tiền nhiệm; không suy ra mức tăng tần số hoặc diện tích nếu chưa tổng hợp. Traceback giữ decision thay vì sao chép đầy đủ đường thông tin ở mỗi bước; thời gian pha ngược và điều khiển bộ nhớ là phần cần được tính vào latency khi lịch RTL được chốt.
+\subsection{Các ràng buộc PPA và điểm còn mở}
+Tần số tối thiểu 200 MHz đặt mục tiêu chu kỳ 5 ns. Những đường cần phân tích gồm metric-register qua add/compare/select về metric-register, so sánh cuối qua TBD tới TBU, và MUX chọn Pj/bit tới logic cập nhật state. Việc đường nào là critical path phụ thuộc ranh giới thanh ghi và thư viện thực tế; chưa có kết quả timing. Area $\leq7000\,\mu\mathrm{m}^2$ và power $\leq1.5$ mW phải được đánh giá với công nghệ, PVT, tải và hoạt động chuyển mạch xác định.
+
+Enable có thể hạn chế chuyển mạch thanh ghi không cần thiết nhưng không tự bảo đảm công suất đạt yêu cầu hoặc tạo clock gating vật lý. Không thay đổi bốn ACS, độ sâu traceback hay giao diện top chỉ để đạt ước lượng PPA chưa kiểm chứng.
+
+Trước khi chốt đặc tả chi tiết, cần xác nhận tên/port RTL, cách giữ PM cũ/mới, ranh giới cộng và chọn ACS, cạnh ghi PMU, nạp best state, thu decoded bit, công bố output và quay về IDLE. Bit ordering, tie-breaking, reset/enable và giao thức liên tiếp phải khớp testbench. Các mục chưa xác nhận giữ trạng thái TBD; chúng là đầu vào của việc hoàn thiện Chương 3 và phân tích timing, không phải kết quả đo đã có.
+\label{page:ch2-end}

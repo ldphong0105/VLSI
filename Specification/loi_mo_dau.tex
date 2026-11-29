@@ -1,0 +1,32 @@
+\chapter*{Document Information}
+\addcontentsline{toc}{chapter}{Document Information}
+\section*{Revision History -- Lịch sử cập nhật}
+\begin{tabularx}{\linewidth}{lllY}\toprule Version&Date&Author&Description\\\midrule
+0.1&&&Khởi tạo tài liệu đặc tả thiết kế\\
+0.2&&&Bổ sung kiến trúc và mô tả các khối chức năng\\
+1.0&&&Phiên bản dự kiến hoàn thiện\\\bottomrule\end{tabularx}
+\section*{Document Purpose -- Mục đích tài liệu}
+Tài liệu mô tả đặc tả thiết kế chi tiết bộ giải mã Viterbi sử dụng phương pháp Hard Decision, triển khai dưới dạng phần cứng số ở mức RTL (Register Transfer Level). Nội dung bao gồm yêu cầu chức năng, thông số kỹ thuật, giao diện vào/ra, kiến trúc, nguyên lý hoạt động, cơ chế điều khiển và timing. Tài liệu là cơ sở thống nhất giữa các giai đoạn thiết kế RTL, xây dựng testbench, kiểm chứng, tổng hợp logic và tối ưu PPA.
+\section*{Document Scope -- Phạm vi tài liệu}
+Thiết kế giải mã mã chập với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$, nhận một khối mã hóa 16 bit và trả về 8 bit thông tin. Phạm vi gồm giao diện top-level, Branch Metric, Path Metric, lưu trữ Survivor Path, lựa chọn trạng thái cuối, Traceback, FSM, clock, reset và giao thức dữ liệu. Mã RTL, testbench, Verification Plan chi tiết và kết quả layout được quản lý riêng.
+\section*{Abbreviations and Terminology}
+\begin{longtable}{p{.13\linewidth}p{.38\linewidth}p{.39\linewidth}}
+\toprule Abbreviation&Full name&Description\\\midrule\endhead
+RTL&Register Transfer Level&Mức truyền thanh ghi\\
+DUT&Design Under Test&Thiết kế cần kiểm chứng\\
+BM&Branch Metric&Metric của nhánh\\
+PM&Path Metric&Metric tích lũy\\
+BMU&Branch Metric Unit&Khối tính Branch Metric\\
+ACS&Add Compare Select&Khối cộng, so sánh, lựa chọn\\
+PMU&Path Memory Unit&Khối lưu quyết định survivor\\
+TBD&Best State Determination&Khối xác định trạng thái cuối\\
+TBU&Traceback Unit&Khối truy vết ngược\\
+FSM&Finite State Machine&Máy trạng thái hữu hạn\\
+HD&Hamming Distance&Khoảng cách Hamming\\
+MSB&Most Significant Bit&Bit trọng số lớn nhất\\
+LSB&Least Significant Bit&Bit trọng số nhỏ nhất\\
+MUX&Multiplexer&Bộ đa hợp\\
+PPA&Power, Performance and Area&Công suất, hiệu năng, diện tích\\
+FEC&Forward Error Correction&Sửa lỗi tiến\\
+INF&Infinity Metric&Metric đường đi không hợp lệ\\\bottomrule
+\end{longtable}

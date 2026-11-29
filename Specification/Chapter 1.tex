@@ -1,0 +1,158 @@
+% Chapter 1: target 8 pages, including reserved figures/tables and draft notes.
+% Sources: Document/requirement - functional_spec - Vplan - Viterbi.pdf;
+% Document/vlsi.docx; PROJECT_CONTEXT.md; OUTLINE.md.
+% Page breaks delimit the 2/3/1/1/1-page editorial budget; no timing is inferred.
+\chapter{DESIGN OVERVIEW}\label{ch:overview}
+\label{page:ch1-start}
+\section{Functional Overview}\label{sec:functional-overview}
+\subsection{Giới thiệu bộ giải mã Viterbi}
+Bộ giải mã Viterbi xác định chuỗi thông tin phù hợp nhất với một word mã chập nhận được bằng cách tìm đường đi có metric nhỏ nhất trên Trellis. Thiết kế này sử dụng Hard Decision: mỗi bit đầu vào chỉ có giá trị nhị phân, còn mức sai khác giữa symbol nhận và symbol dự đoán được đo bằng khoảng cách Hamming. Tài liệu đặc tả hành vi phần cứng ở mức RTL, làm cơ sở thống nhất cho triển khai và kiểm chứng.
+\subsection{Mục tiêu thiết kế}
+Theo Requirement, hệ thống phải giải mã 16 bit thành 8 bit với $K=3$, $R=1/2$ và hai đa thức sinh 111, 101. Tần số yêu cầu tối thiểu 200 MHz, diện tích tối đa $7000\,\mu\mathrm{m}^2$ và công suất tối đa 1.5 mW; tần số là tiêu chí được ưu tiên. Đây là ràng buộc thiết kế, chưa phải kết quả đã đạt. Chu kỳ mục tiêu tại 200 MHz là 5 ns; latency của một giao dịch chưa được xác nhận.
+
+Giao diện top phải giữ đúng Requirement. Kết quả được đối chiếu với testbench input/output do giảng viên cung cấp khi bảo vệ. Yêu cầu kiểm chứng gồm Directed Test có kiểm tra tự động và Code Coverage 100\% cho các loại được quy định; kế hoạch Excel được quản lý riêng.
+\subsection{Chức năng chính của hệ thống}
+Một giao dịch nhận word 16 bit và xử lý lần lượt tám symbol 2 bit. Trong Forward Processing, BMU tính Branch Metric; bốn ACS cập nhật Path Metric và sinh bốn Survivor Decision Bit tại mỗi bước. PMU lưu các quyết định để sử dụng ở giai đoạn sau.
+
+Sau symbol cuối, TBD chọn trạng thái có Path Metric nhỏ nhất. TBU truy vết ngược tám bước qua PMU để khôi phục dữ liệu; logic điều khiển ghép các bit thành word 8 bit và phát \sig{output_done}. Hình~\ref{fig:ch1-flow} mô tả thứ tự phụ thuộc chức năng, không quy định số chu kỳ xử lý.
+% TODO -- Figures/01_flow.pdf
+% TODO -- Mục đích: phân biệt xử lý tiến và truy vết. Vẽ các bước nhận word, khởi tạo, BMU, bốn ACS, ghi PMU (lặp 8 symbol), TBD, TBU và xuất kết quả. Luồng trái sang phải: input 16 bit, symbol 2 bit, BM 2 bit/nhánh, PM 5 bit/state, decision 1 bit/state, best state 2 bit, output 8 bit; done và enable 1 bit. Chỉ thể hiện quan hệ trước/sau, không gán số chu kỳ.
+\specfigure{Figures/01_flow.pdf}{2.2cm}{Quy trình chức năng của một giao dịch giải mã Viterbi.}{fig:ch1-flow}{Mục đích: phân biệt xử lý tiến và truy vết. Vẽ các bước nhận word, khởi tạo, BMU, bốn ACS, ghi PMU (lặp 8 symbol), TBD, TBU và xuất kết quả. Luồng trái sang phải: input 16 bit, symbol 2 bit, BM 2 bit/nhánh, PM 5 bit/state, decision 1 bit/state, best state 2 bit, output 8 bit; done và enable 1 bit. Chỉ thể hiện quan hệ trước/sau, không gán số chu kỳ.}
+\clearpage
+\subsection{Phạm vi hoạt động và giới hạn thiết kế}
+Kiến trúc hiện tại là Traceback Architecture, giải mã từng word độc lập theo chế độ Truncated Decoding. Mỗi word bắt đầu tại $S_0=00$, không thêm tail symbol, và được phép kết thúc ở bất kỳ trạng thái nào có metric nhỏ nhất. Đây là lựa chọn trong bản thiết kế, cần đối chiếu với quy ước của testbench; Requirement không mô tả đầy đủ trạng thái biên.
+
+Hệ thống không xử lý nhiều giao dịch đồng thời, không giải mã luồng liên tục và không thay đổi động cấu hình mã chập. Giao diện không có ready, busy hoặc cờ báo lỗi. Việc xử lý mọi input không có nghĩa sửa đúng mọi mẫu lỗi truyền dẫn: decoder chọn đường đi gần word nhận nhất theo metric và quy tắc xử lý hòa metric.
+\subsection{Thông số kỹ thuật chính}
+Bảng~\ref{tab:ch1-parameters} phân biệt yêu cầu bắt buộc (YC) và thông số kiến trúc hiện tại (KT). Các quy ước còn đề xuất được nêu tại những mục liên quan; không coi chúng là yêu cầu đã có trong đề bài.
+% TODO -- Bảng thông số: cột Thông số, Giá trị, Căn cứ; nhóm YC từ
+% Requirement, nhóm KT từ vlsi.docx/PROJECT_CONTEXT.md. Chỉ cập nhật bằng dữ liệu xác nhận.
+\begin{table}[H]\centering
+\caption{Thông số và căn cứ thiết kế của bộ giải mã.}\label{tab:ch1-parameters}
+\begin{tabularx}{\linewidth}{@{}Ylc@{}}\toprule
+Thông số&Giá trị&Căn cứ\\\midrule
+Constraint Length; Coding Rate&$K=3$; $R=1/2$&YC\\
+Generator Polynomials&$G_1=111$; $G_2=101$&YC\\
+Độ rộng input; output&16 bit; 8 bit&YC\\
+Frequency&$\geq200$ MHz&YC\\
+Area; Power&$\leq7000\,\mu\mathrm{m}^2$; $\leq1.5$ mW&YC\\\midrule
+Phương pháp; kiến trúc&Hard Decision; Traceback&KT\\
+Số trạng thái; nhánh mỗi bước&4; 8&KT\\
+Số symbol; độ rộng symbol&8; 2 bit&KT\\
+Branch Metric&2 bit, giá trị 0--2&KT\\
+Path Metric; Infinity Metric&5 bit; INF=31&KT\\
+Survivor Memory; Traceback Depth&$4\times8$ bit; 8 bước&KT\\
+Số instance ACS&4&KT\\
+Trạng thái đầu; trạng thái cuối&$S_0$; minimum-metric state&KT\\\bottomrule
+\end{tabularx}\end{table}
+Với tám symbol, một đường đi hợp lệ có metric không quá $8\times2=16$. Năm bit đủ biểu diễn cận này và giá trị INF=31 dành cho đường không hợp lệ. INF phải được bảo toàn khi cộng Branch Metric để tránh phép cộng tràn biến một đường không hợp lệ thành ứng viên có metric nhỏ.
+\clearpage
+\section{Viterbi Decoding Algorithm}\label{sec:algorithm}
+\subsection{Tổng quan mã chập (Convolutional Code)}
+Bộ mã hóa chập tạo symbol từ bit thông tin hiện tại và nội dung bộ nhớ trước khi dịch. Vì các symbol phụ thuộc trạng thái, decoder đánh giá chuỗi chuyển trạng thái thay vì giải mã riêng từng cặp bit. Hình~\ref{fig:ch1-encoder} dành cho encoder tham chiếu thuật toán; encoder không phải module con được bổ sung vào \sig{viterbi_top}.
+\subsection{Constraint Length và Coding Rate}
+Với $K=3$, encoder có $m=K-1=2$ phần tử nhớ, tạo $2^m=4$ trạng thái. Tỷ lệ $R=1/2$ tương ứng một bit thông tin tạo hai bit mã hóa. Tám bit thông tin tạo tám symbol, tổng cộng 16 bit, trong chế độ không bổ sung tail bit đang xét.
+\subsection{Generator Polynomials}
+Gọi $u_k$ là bit thông tin thứ $k$ ($k=0,\ldots,7$), còn $m_1,m_2$ là hai bit nhớ trước bước $k$. Các đa thức và đầu ra encoder là:
+\begin{equation}\label{eq:ch1-encoder}
+\begin{aligned}
+G_1(x)&=x^2+x+1, & c_{1,k}&=u_k\oplus m_1\oplus m_2,\\
+G_2(x)&=x^2+1,   & c_{2,k}&=u_k\oplus m_2.
+\end{aligned}
+\end{equation}
+Sau bước mã hóa, $m'_1=u_k$, $m'_2=m_1$. Quy ước đang đề xuất là $c_k=\{c_{1,k},c_{2,k}\}$: G1 ở bit cao, G2 ở bit thấp. Thứ tự này cần được kiểm tra với testbench trước khi chốt giao thức dữ liệu.
+% TODO -- Figures/02_encoder.pdf
+% TODO -- Mục đích: xác định symbol dự đoán. Vẽ hai phần tử nhớ m1, m2 và hai mạng XOR; u đi tới m1, m1 tới m2 theo chiều dịch. G1 lấy u, m1, m2; G2 lấy u, m2. Mọi dây đơn rộng 1 bit; ghép c1 (cao), c2 (thấp) thành symbol 2 bit theo quy ước đề xuất. Ghi trạng thái trước cập nhật, clock nếu có và khởi tạo hai bit nhớ bằng 0; không đưa encoder vào DUT.
+\specfigure{Figures/02_encoder.pdf}{2.5cm}{Encoder tham chiếu với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$.}{fig:ch1-encoder}{Mục đích: xác định symbol dự đoán. Vẽ hai phần tử nhớ m1, m2 và hai mạng XOR; u đi tới m1, m1 tới m2 theo chiều dịch. G1 lấy u, m1, m2; G2 lấy u, m2. Mọi dây đơn rộng 1 bit; ghép c1 (cao), c2 (thấp) thành symbol 2 bit theo quy ước đề xuất. Ghi trạng thái trước cập nhật, clock nếu có và khởi tạo hai bit nhớ bằng 0; không đưa encoder vào DUT.}
+\subsection{Encoder State Representation}
+Đặt $s_k=\{m_1,m_2\}$ là trạng thái trước khi xử lý $u_k$; khi đó $s_{k+1}=\{u_k,m_1\}$. Bốn mã trạng thái là $S_0=00$, $S_1=01$, $S_2=10$, $S_3=11$. Ký hiệu $S_j$ chỉ mã trạng thái $j$, còn $s_t$ chỉ trạng thái của một đường đi tại lớp thời gian $t$. Khởi tạo encoder tương ứng hai phần tử nhớ bằng 0.
+\clearpage
+\subsection{State Transition Diagram}
+Bảng~\ref{tab:ch1-transitions} được suy ra trực tiếp từ phương trình~\eqref{eq:ch1-encoder}. Mỗi trạng thái nguồn có hai nhánh theo $u_k$; mỗi trạng thái đích nhận hai nhánh. Nhánh A đứng trước nhánh B trong từng cặp đi vào: $(h1,h2)$ tới $S_0$, $(h5,h6)$ tới $S_1$, $(h3,h4)$ tới $S_2$, $(h7,h8)$ tới $S_3$.
+% TODO -- Bảng chuyển trạng thái: cột Nhánh, Nguồn, u, Đích, c1c2;
+% 8 hàng h1--h8 từ phương trình encoder và quy ước trạng thái của dự án.
+\begin{table}[H]\centering
+\caption{Ánh xạ tám nhánh Trellis theo quy ước trạng thái hiện tại.}\label{tab:ch1-transitions}
+\begin{tabular}{ccccc}\toprule
+Nhánh&Nguồn&$u_k$&Đích&$c_{1,k}c_{2,k}$\\\midrule
+h1&00&0&00&00\\h2&01&0&00&11\\
+h3&00&1&10&11\\h4&01&1&10&00\\
+h5&10&0&01&10\\h6&11&0&01&01\\
+h7&10&1&11&01\\h8&11&1&11&10\\\bottomrule
+\end{tabular}\end{table}
+\subsection{Trellis Diagram}
+Trellis mở rộng bảng chuyển trạng thái qua tám symbol. Có chín lớp $t=0,\ldots,8$; bước $k$ nối lớp $t=k$ đến $t=k+1$. Tại lớp đầu chỉ $S_0=00$ có metric hữu hạn. Tám là số bước thuật toán, không phải khẳng định tám chu kỳ clock.
+
+Hình~\ref{fig:ch1-trellis} gộp State Transition Diagram và Trellis Diagram. Tại mỗi lớp, decoder giữ một đường tốt nhất đến từng trạng thái; các đường khác cùng kết thúc tại trạng thái đó không cần được lưu đầy đủ. Hướng Forward Processing từ lớp 0 đến lớp 8; hướng Traceback ngược lại.
+% TODO -- Figures/03_state_trellis.pdf
+% TODO -- Mục đích: liên hệ tám nhánh với các lớp thời gian. Vẽ hai phần: bốn state 00, 01, 10, 11 với nhánh h1--h8 theo Bảng~\ref{tab:ch1-transitions}; và chín lớp t=0..8 với cùng bốn state. Nhãn mỗi nhánh gồm u (1 bit), c1c2 (2 bit); hướng forward từ trái sang phải, traceback từ phải sang trái. Đánh dấu chỉ S0 hợp lệ ban đầu và cuối tự do. Không gán chu kỳ clock hay tự chọn đường thắng khi chưa có dữ liệu ví dụ.
+\specfigure{Figures/03_state_trellis.pdf}{3.8cm}{State Transition và Trellis tám bước của mã chập.}{fig:ch1-trellis}{Mục đích: liên hệ tám nhánh với các lớp thời gian. Vẽ hai phần: bốn state 00, 01, 10, 11 với nhánh h1--h8 theo Bảng~\ref{tab:ch1-transitions}; và chín lớp t=0..8 với cùng bốn state. Nhãn mỗi nhánh gồm u (1 bit), c1c2 (2 bit); hướng forward từ trái sang phải, traceback từ phải sang trái. Đánh dấu chỉ S0 hợp lệ ban đầu và cuối tự do. Không gán chu kỳ clock hay tự chọn đường thắng khi chưa có dữ liệu ví dụ.}
+\clearpage
+\subsection{Hard Decision Decoding}
+Gọi $r_k$ là symbol nhận, $c_{ij}$ là symbol dự đoán của nhánh $i\to j$. Branch Metric được tính bằng phép cộng số học hai kết quả XOR:
+\begin{equation}\label{eq:ch1-hamming}
+BM_k(i,j)=HD(r_k,c_{ij})=\sum_{b=0}^{1}(r_k[b]\oplus c_{ij}[b]).
+\end{equation}
+BM thuộc $\{0,1,2\}$; chẳng hạn $HD(10,01)=2$. Khởi tạo $PM_0(0)=0$, $PM_0(1)=PM_0(2)=PM_0(3)=31$. Phép cộng bảo toàn INF được định nghĩa $f(31,B)=31$ và $f(P,B)=P+B$ khi $P\ne31$. Cập nhật metric tại lớp tiếp theo:
+\begin{equation}\label{eq:ch1-pathmetric}
+PM_{k+1}(j)=\min_{i\in\mathrm{Pred}(j)} f\bigl(PM_k(i),BM_k(i,j)\bigr).
+\end{equation}
+\subsection{Survivor Path Selection}
+Mỗi ACS đánh giá hai ứng viên $M_A,M_B$. Quy tắc đề xuất: chọn A khi $M_A\leq M_B$, ngược lại chọn B; decision $d=0$ cho A và $d=1$ cho B. Khi cả hai bằng INF, trạng thái vẫn không hợp lệ. PMU lưu bốn decision mỗi bước; một bit decision chỉ chọn predecessor, không trực tiếp biểu diễn bit thông tin giải mã.
+\subsection{Traceback and Data Reconstruction}
+TBD chọn $s_8=\arg\min_j PM_8(j)$; khi hòa, đề xuất ưu tiên chỉ số nhỏ. Với $s_{k+1}$ là mã trạng thái đang truy vết và $d_k$ là decision tương ứng:
+\begin{equation}\label{eq:ch1-traceback}
+\widehat u_k=s_{k+1}[1],\qquad s_k=\{s_{k+1}[0],d_k\}.
+\end{equation}
+Lấy $\widehat u_k$ trước khi cập nhật state. PMU dịch phải, bit mới vào MSB; sau tám lần ghi, decision bước $k$ nằm ở bit $k$. Vì vậy đọc \sig{trace_ptr} từ 7 về 0 và chọn P0--P3 theo state hiện tại. Đề xuất MSB-first: $r_0=$\sig{input_data[15:14]}, $r_7=$\sig{input_data[1:0]}; ghi $\widehat u_k$ vào bit $7-k$ của output. Không được xuất nguyên một thanh ghi Pj như word giải mã. Hình~\ref{fig:ch1-survivor} minh họa hai loại bit và hướng truy vết.
+% TODO -- Figures/04_survivor_traceback.pdf
+% TODO -- Mục đích: giải thích chọn predecessor và khôi phục dữ liệu. Vẽ hai ứng viên A/B (PM 5 bit, BM 2 bit) qua ACS tới PM mới 5 bit và decision 1 bit. Phần traceback gồm PMU P0--P3 (8 bit mỗi thanh ghi), MUX chọn theo state 2 bit, trace pointer 3 bit, decision 1 bit và cập nhật predecessor. Ghi decoded bit lấy từ MSB state trước cập nhật, không lấy trực tiếp decision; chiều đọc pointer 7 về 0, bit khôi phục vào output theo quy ước MSB-first. Không vẽ waveform.
+\specfigure{Figures/04_survivor_traceback.pdf}{2.0cm}{Phân biệt Survivor Decision và Decoded Bit trong Traceback.}{fig:ch1-survivor}{Mục đích: giải thích chọn predecessor và khôi phục dữ liệu. Vẽ hai ứng viên A/B (PM 5 bit, BM 2 bit) qua ACS tới PM mới 5 bit và decision 1 bit. Phần traceback gồm PMU P0--P3 (8 bit mỗi thanh ghi), MUX chọn theo state 2 bit, trace pointer 3 bit, decision 1 bit và cập nhật predecessor. Ghi decoded bit lấy từ MSB state trước cập nhật, không lấy trực tiếp decision; chiều đọc pointer 7 về 0, bit khôi phục vào output theo quy ước MSB-first. Không vẽ waveform.}
+\clearpage
+\section{Top-Level Block Diagram}\label{sec:top-block}
+\subsection{Sơ đồ khối tổng thể}
+\sig{viterbi_top} tích hợp sáu loại module con, tổng cộng chín instance: một BMU, bốn ACS, một PMU, một TBD, một TBU và một FSM CONTROL. Hình~\ref{fig:ch1-top} dành cho sơ đồ tổng thể; các cổng ngoài tuân theo Bảng~\ref{tab:ch1-io}. Tín hiệu điều khiển và metric chỉ lưu hành nội bộ.
+% TODO -- Figures/05_top.pdf
+% TODO -- Mục đích: thể hiện phân chia datapath/control. Vẽ ranh giới top với clk, rstn, viterbi\_enable (1 bit), input\_data (16 bit), output\_data (8 bit), output\_done (1 bit). Bên trong: MUX symbol 16 tới 2 bit, BMU tới 4 ACS bằng 8 BM 2 bit, hồi tiếp 4 PM 5 bit qua logic khởi tạo; ACS tới PMU bằng 4 decision 1 bit; PM tới TBD, best state 2 bit tới TBU; P0--P3 mỗi bus 8 bit tới TBU. FSM điều khiển enable 1 bit, symbol counter và trace pointer 3 bit, nhận state 2 bit để thu bit kết quả. Thể hiện hướng mũi tên, clock/reset tới khối tuần tự; TBD tổ hợp. Thanh ghi chốt input là đề xuất, ghi rõ nếu thể hiện.
+\specfigure{Figures/05_top.pdf}{4.5cm}{Kiến trúc tổng thể và giao diện ngoài của viterbi\_top.}{fig:ch1-top}{Mục đích: thể hiện phân chia datapath/control. Vẽ ranh giới top với clk, rstn, viterbi\_enable (1 bit), input\_data (16 bit), output\_data (8 bit), output\_done (1 bit). Bên trong: MUX symbol 16 tới 2 bit, BMU tới 4 ACS bằng 8 BM 2 bit, hồi tiếp 4 PM 5 bit qua logic khởi tạo; ACS tới PMU bằng 4 decision 1 bit; PM tới TBD, best state 2 bit tới TBU; P0--P3 mỗi bus 8 bit tới TBU. FSM điều khiển enable 1 bit, symbol counter và trace pointer 3 bit, nhận state 2 bit để thu bit kết quả. Thể hiện hướng mũi tên, clock/reset tới khối tuần tự; TBD tổ hợp. Thanh ghi chốt input là đề xuất, ghi rõ nếu thể hiện.}
+\subsection{Luồng dữ liệu Input -- Output}
+MUX chọn symbol 2 bit từ word đầu vào. BMU cấp tám metric 2 bit cho bốn ACS; mỗi ACS dùng hai metric tiền nhiệm 5 bit và trả về một metric mới cùng một decision 1 bit. Metric được hồi tiếp cho bước tiếp theo; decision được ghi vào PMU. TBD nhận bốn metric cuối và đưa state 2 bit sang TBU. TBU đọc bốn lịch sử 8 bit để khôi phục các bit theo phương trình~\eqref{eq:ch1-traceback}; FSM thu kết quả vào đường dữ liệu output 8 bit. Thanh ghi chốt input là phương án đề xuất để cách ly thay đổi của bus ngoài khi xử lý.
+\subsection{Nguyên lý điều khiển chung}
+FSM đi qua IDLE, LOAD\_HD, ADD\_HD và WRITE\_PATH; ba trạng thái sau lặp cho tám symbol. Tiếp theo là BEST\_STATE, TRACEBACK và OUTPUT, rồi trở về IDLE. FSM điều phối enable, bộ đếm symbol và con trỏ traceback để dữ liệu được sử dụng sau khi hợp lệ. Chưa xác định số chu kỳ mỗi trạng thái, cạnh cập nhật từng thanh ghi hoặc khoảng cách giữa các giao dịch; không suy latency từ số tên trạng thái.
+\clearpage
+\section{Top-Level I/O Specification}\label{sec:top-io}
+\subsection{Top-Level I/O Table}
+Bảng~\ref{tab:ch1-io} là giao diện bắt buộc từ Requirement. Không thêm, bớt, đổi tên, hướng hoặc độ rộng port; Busy chỉ là điều kiện nội bộ.
+% TODO -- Bảng I/O: cột Tín hiệu, Hướng, Bit, Chức năng; 6 hàng từ
+% Requirement. Không thêm ready/busy hoặc thay tên port theo sơ đồ nội bộ.
+\begin{table}[H]\centering
+\caption{Giao diện ngoài của module viterbi\_top.}\label{tab:ch1-io}
+\begin{tabularx}{\linewidth}{@{}llcY@{}}\toprule
+Tín hiệu&Hướng&Bit&Chức năng\\\midrule
+\sig{clk}&Input&1&Clock kích hoạt cạnh lên.\\
+\sig{rstn}&Input&1&Reset bất đồng bộ, tích cực thấp.\\
+\sig{viterbi_enable}&Input&1&Yêu cầu bắt đầu giải mã.\\
+\sig{input_data}&Input&16&Word mã hóa đầu vào.\\
+\sig{output_data}&Output&8&Word thông tin sau giải mã.\\
+\sig{output_done}&Output&1&Xung báo hoàn thành giao dịch.\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Clock and Reset Definition}
+Các khối tuần tự cập nhật tại cạnh lên \sig{clk}. Ở tần số tối thiểu 200 MHz, chu kỳ là 5 ns; khả năng đáp ứng cần được xác nhận qua timing analysis. \sig{rstn}=0 kích hoạt reset không cần chờ clock. Phương án reset hiện tại đề xuất FSM về IDLE, xóa bộ đếm, dữ liệu trung gian, survivor memory và hai output. Nhả reset phải đáp ứng recovery/removal; giá trị reset chi tiết cần thống nhất với RTL.
+\subsection{Input Control Protocol}
+Giao thức đề xuất chấp nhận yêu cầu tại cạnh lên khi \sig{rstn}=1, FSM ở IDLE và \sig{viterbi_enable}=1. Input phải ổn định quanh cạnh này theo setup/hold. Word được chốt và dùng trong toàn giao dịch. Khuyến nghị enable là xung một chu kỳ; xung trong Busy bị bỏ qua, không có hàng đợi. MSB-first và thứ tự G1/G2 ở Mục~\ref{sec:algorithm} phải được đối chiếu testbench.
+\subsection{Output Data and Done Protocol}
+Theo phương án đề xuất, \sig{output_data} giữ kết quả trước trong khi xử lý và chỉ cập nhật khi đủ tám bit. \sig{output_done} được đề xuất là xung một chu kỳ, đồng thời với kết quả mới hợp lệ; bên nhận lấy kết quả tại cạnh clock quan sát done đang cao. Requirement quy định output dạng pulse nhưng không chốt độ dài pulse hoặc lịch cập nhật. Các quan hệ cần thể hiện được hướng dẫn tại Hình~\ref{fig:ch1-protocol}; latency và thời điểm sẵn sàng nhận yêu cầu kế tiếp vẫn là TBD.
+\clearpage
+\section{Operational Requirements}\label{sec:operation}
+\subsection{Điều kiện bắt đầu giải mã}
+Khi yêu cầu được chấp nhận theo Mục~\ref{sec:top-io}, một giao dịch độc lập được khởi tạo: nạp word, đặt metric $(0,31,31,31)$, chuẩn bị vùng survivor và bộ đếm. Không sử dụng metric của giao dịch trước. Không bắt đầu giao dịch khi reset đang tích cực.
+\subsection{Điều kiện hoàn thành giải mã}
+Chỉ công bố kết quả sau khi tám symbol đã được xử lý, bốn metric cuối hợp lệ, survivor đã lưu đủ, best state đã chọn và tám bit traceback đã được sắp đúng thứ tự. Mỗi giao dịch hoàn thành bình thường tạo một kết quả cùng một pulse done. Latency được đo từ cạnh nhận yêu cầu đến cạnh cập nhật output/done; giá trị hiện chưa xác nhận.
+\subsection{Quy tắc chấp nhận dữ liệu đầu vào}
+Phải xử lý mọi word nhị phân 16 bit, kể cả word không trùng codeword hợp lệ. Với trạng thái đầu cố định có $2^8=256$ chuỗi thông tin; decoder chọn đường có tổng Hamming Distance nhỏ nhất, áp dụng tie-breaking đã thống nhất. Giá trị mô phỏng X/Z không thuộc tập $2^{16}$ input nhị phân. Đúng chức năng phải được kiểm tra bằng reference model tương thích quy ước, không dựa riêng vào done.
+\subsection{Các trường hợp Reset, Enable và Busy}
+Theo giao thức đề xuất, reset trong Forward Processing hoặc Traceback hủy giao dịch, đưa output về 0 và không phát done cho dữ liệu dở dang. Enable trong Busy không khởi động lại hoặc lưu yêu cầu. Nếu enable còn cao khi trở lại IDLE, cơ chế lấy mẫu mức có thể nhận giao dịch mới. Khoảng cách gửi liên tiếp, xử lý enable giữ cao và thời điểm trở về IDLE cần chốt trong FSM. Hình~\ref{fig:ch1-protocol} dành cho các tình huống này; không ấn định waveform trước khi xác nhận timing.
+% TODO -- Figures/06_protocol.pdf
+% TODO -- Mục đích: kiểm tra nhận yêu cầu, hoàn thành và hủy giao dịch. Cần các dòng clk, rstn, viterbi\_enable, output\_done (1 bit), input\_data (16 bit), output\_data (8 bit) và Busy nội bộ để chú giải. Đánh dấu cạnh chấp nhận khi IDLE, cửa sổ input ổn định, kết quả đủ 8 bit và pulse done; thêm trường hợp reset giữa giao dịch, enable trong Busy, enable giữ cao và giao dịch kế tiếp. Phân biệt yêu cầu bắt buộc với giao thức đề xuất ở Mục~\ref{sec:top-io}. Chưa vẽ waveform hoặc ghi latency, độ dài pulse và số chu kỳ chờ nếu chưa xác nhận; các mốc còn mở ghi TBD.
+\specfigure{Figures/06_protocol.pdf}{2.6cm}{Các sự kiện và quan hệ thời gian của giao thức top-level.}{fig:ch1-protocol}{Mục đích: kiểm tra nhận yêu cầu, hoàn thành và hủy giao dịch. Cần các dòng clk, rstn, viterbi\_enable, output\_done (1 bit), input\_data (16 bit), output\_data (8 bit) và Busy nội bộ để chú giải. Đánh dấu cạnh chấp nhận khi IDLE, cửa sổ input ổn định, kết quả đủ 8 bit và pulse done; thêm trường hợp reset giữa giao dịch, enable trong Busy, enable giữ cao và giao dịch kế tiếp. Phân biệt yêu cầu bắt buộc với giao thức đề xuất ở Mục~\ref{sec:top-io}. Chưa vẽ waveform hoặc ghi latency, độ dài pulse và số chu kỳ chờ nếu chưa xác nhận; các mốc còn mở ghi TBD.}
+\label{page:ch1-end}

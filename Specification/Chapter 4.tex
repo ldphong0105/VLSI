@@ -1,0 +1,120 @@
+% Chapter 4: six editorial page groups; actual page count requires XeLaTeX.
+% Editorial group 1
+\chapter{SYSTEM OPERATION AND TIMING}\label{ch:operation-timing}\label{page:ch4-start}
+\section{Complete Decoding Operation}\label{sec:ch4-complete}
+\subsection{Nhận giao dịch và thiết lập điều kiện đầu}
+Một giao dịch bắt đầu tại cạnh chấp nhận $e_0$ khi FSM ở IDLE, reset không tích cực và \sig{viterbi_enable}=1 theo giao thức đề xuất. Input 16 bit được chốt nếu lựa chọn input register được áp dụng. Các thao tác nội bộ tiếp theo sử dụng word của giao dịch đó; thay đổi input ngoài không được làm thay đổi nguồn symbol đã nhận.
+
+Tại đầu word, bốn metric trở về $(0,31,31,31)$ tương ứng chỉ state00 hợp lệ, symbol index được chuẩn bị cho bước0, còn vùng thu kết quả sẵn sàng nhận dữ liệu mới. Khởi tạo word khác reset ngoài: không cần nguồn điều khiển phát lại reset giữa hai word. PMU phải được xóa hoặc ghi đè đủ tám lần theo quyết định tích hợp còn TBD, không dùng nội dung cũ trước khi lịch sử mới hoàn tất.
+\subsection{Xử lý tiến qua tám symbol}
+Với mỗi bước k, top chọn symbol, BMU cập nhật tám BM, bốn ACS cùng đánh giá các state đích từ cùng vector PM cũ, rồi PMU ghi bốn decision. Bảng~\ref{tab:ch4-forward-order} mô tả phụ thuộc chức năng của một bước. Các tên trạng thái được giữ theo Chương~\ref{ch:blocks}; chúng không xác định một chu kỳ/state.
+% TODO -- Trình tự dữ liệu của một bước Forward Processing.; cột: Pha, Dữ liệu cần sẵn sàng, Kết quả. Nguồn: trình tự kiến trúc hoặc phép tính tham chiếu; không điền timing chưa xác nhận.
+\begin{table}[H]\centering
+\caption{Trình tự dữ liệu của một bước Forward Processing.}\label{tab:ch4-forward-order}
+\begin{tabularx}{\linewidth}{@{}lp{.40\linewidth}Y@{}}\toprule
+Pha&Dữ liệu cần sẵn sàng&Kết quả\\\midrule
+LOAD\_HD&Symbol k từ word đã nhận.&Tám BM thuộc symbol k.\\
+ADD\_HD&BM và bốn PM của lớp k.&PM lớp k+1, decision bước k.\\
+WRITE\_PATH&Bốn decision đúng state đích.&Thêm một lớp vào PMU.\\
+\bottomrule\end{tabularx}\end{table}
+Counter chỉ chuyển sang symbol kế khi các lần cập nhật của bước hiện tại đã được thực hiện đúng. Ở k=7 phải ghi decision cuối và có PM lớp8 trước khi chuyển pha; không tăng wrap về0 rồi coi đó là word mới. Quan hệ metric/decision và lớp Trellis tuân các phương trình~\eqref{eq:ch3-acs-add}, \eqref{eq:ch3-acs-select} và~\eqref{eq:ch3-pmu-shift}.
+\clearpage
+% Editorial group 2
+\subsection{Chọn best state và thực hiện Traceback}
+Sau pha tiến, TBD tính minimum trên bốn PM cuối; state được nạp vào TBU tại $e_L$ sau khi best state ổn định. PMU giữ nguyên trong pha ngược. Pointer bắt đầu ở7; mỗi bước dùng state hiện hành để chọn Pj, đọc decision tại pointer và thu decoded bit từ MSB state trước cập nhật. Predecessor và thứ tự bit tuân phương trình~\eqref{eq:ch3-tbu-read}.
+
+Sau bước k=0, đã khôi phục tám bit và quay về lớp0. Điều kiện state cuối traceback bằng00 là phép kiểm tra tính nhất quán đường đi khi khởi tạo đúng, không phải một cổng báo lỗi mới. Hình~\ref{fig:ch4-operation} dành cho trình tự nhận word, xử lý tiến, chọn state, truy vết và công bố kết quả.
+% TODO -- Figures/ch4_operation.pdf
+% TODO -- Mục đích: thể hiện phụ thuộc giữa các pha. Vẽ nhận word/khởi tạo, vòng LOAD\_HD--ADD\_HD--WRITE\_PATH cho8 symbol, BEST\_STATE, vòng traceback7--0, OUTPUT và về IDLE. Input word16 bit tới MUX symbol2, BM8x2 bit tới ACS, PM4x5 bit hồi tiếp/TBD, decision4x1 bit tới PMU, P0--P3 mỗi bus8 tới TBU, best/state2 bit, decoded bit1 tới vùng thu8 bit. Clock/reset/enable/done1 bit. Gắn các mốc e0,eL,eT(k),eO; không tự vẽ waveform hoặc ghi số chu kỳ chưa chốt.
+\specfigure{Figures/ch4_operation.pdf}{5cm}{Trình tự chức năng hoàn chỉnh của một giao dịch giải mã.}{fig:ch4-operation}{Mục đích: thể hiện phụ thuộc giữa các pha. Vẽ nhận word/khởi tạo, vòng LOAD\_HD--ADD\_HD--WRITE\_PATH cho8 symbol, BEST\_STATE, vòng traceback7--0, OUTPUT và về IDLE. Input word16 bit tới MUX symbol2, BM8x2 bit tới ACS, PM4x5 bit hồi tiếp/TBD, decision4x1 bit tới PMU, P0--P3 mỗi bus8 tới TBU, best/state2 bit, decoded bit1 tới vùng thu8 bit. Clock/reset/enable/done1 bit. Gắn các mốc e0,eL,eT(k),eO; không tự vẽ waveform hoặc ghi số chu kỳ chưa chốt.}
+\subsection{Công bố kết quả và kết thúc giao dịch}
+Vùng thu kết quả phải bao gồm bit cuối trước khi cập nhật \sig{output_data}. Nếu register thu và output cùng ghi tại cạnh cuối traceback, output lấy giá trị register trước cạnh có thể thiếu bit vừa thu. Cách giải quyết bằng cạnh công bố sau đó hoặc đường dữ liệu phù hợp cần được xác nhận từ RTL, không tự gán thêm chu kỳ trong đặc tả hiện tại.
+
+Gọi $e_O$ là cạnh công bố word cùng done theo giao thức đề xuất. Mỗi giao dịch hoàn thành bình thường có một word kết quả và một pulse. Cạnh trở về IDLE và cạnh nhận word tiếp theo cần được xác định riêng; không suy rằng nguồn ngoài được gửi ngay tại cùng cạnh output thay đổi. Giao dịch bị reset trước khi hoàn thành không được phát done cho phần dữ liệu dở dang.
+\clearpage
+% Editorial group 3
+\section{System Timing Analysis}\label{sec:ch4-timing}
+\subsection{Các mốc lấy mẫu và cập nhật}
+Các mốc đã dùng ở Chương~\ref{ch:blocks} gồm $e_B(k)$ nhận BM, $e_C(k)$ cập nhật candidate, $e_S(k)$ metric/decision có hiệu lực, $e_W(k)$ ghi PMU, $e_L$ nạp state và $e_T(k)$ thực hiện traceback. $e_0,e_O$ lần lượt là nhận giao dịch và công bố kết quả. Một mốc dữ liệu có hiệu lực sau cập nhật không tự tạo thêm một cạnh clock riêng.
+
+Nếu BMU output là register, ACS cần BM ổn định trước cạnh lấy mẫu của nó. Nếu suma/sumb là register, compare/select cần candidate sau cập nhật trước khi được chốt tiếp. Nếu decision là output register, PMU không thể lấy decision vừa xuất hiện sau một cạnh như dữ liệu đã ổn định trước chính cạnh đó. Các khoảng cách này phụ thuộc vị trí register; không kết luận ACS một hay hai chu kỳ từ mô tả bằng lời.
+% TODO -- Figures/ch4_timing_relations.pdf
+% TODO -- Mục đích: bổ sung timing sau khi có lịch RTL. Các dòng clk/rstn, bmu\_en/acs\_en/pmu\_en, TBU load/enable và done1 bit; symbol2 bit; PM/candidate5 bit; decision1 bit/state; Pj8 bit; best/tb state2 bit; pointer/counter3 bit. Đánh dấu BM ổn định trước ACS, decision ổn định trước ghi PMU, ghi cuối trước đọc traceback, thu decoded bit trước cập nhật state, bit cuối trước công bố output. Ghi mốc eB,eC,eS,eW,eL,eT,eO; không vẽ waveform hay gán khoảng cách chu kỳ/trễ vật lý chưa xác nhận.
+\specfigure{Figures/ch4_timing_relations.pdf}{5.5cm}{Các quan hệ lấy mẫu giữa BMU, ACS, PMU và TBU.}{fig:ch4-timing_relations}{Mục đích: bổ sung timing sau khi có lịch RTL. Các dòng clk/rstn, bmu\_en/acs\_en/pmu\_en, TBU load/enable và done1 bit; symbol2 bit; PM/candidate5 bit; decision1 bit/state; Pj8 bit; best/tb state2 bit; pointer/counter3 bit. Đánh dấu BM ổn định trước ACS, decision ổn định trước ghi PMU, ghi cuối trước đọc traceback, thu decoded bit trước cập nhật state, bit cuối trước công bố output. Ghi mốc eB,eC,eS,eW,eL,eT,eO; không vẽ waveform hay gán khoảng cách chu kỳ/trễ vật lý chưa xác nhận.}
+\subsection{Ranh giới forward và traceback}
+Best state chỉ được sử dụng khi metric lớp8 hợp lệ; lần đọc đầu còn cần survivor bước7 đã lưu. Có thể có hai điều kiện hợp lệ ở các thời điểm khác nhau do register, nên không dùng việc minimum tổ hợp đã có giá trị để kết luận PMU đã ghi xong. Trong traceback, pointer và state phải cùng bước, còn enable pause phải giữ cả việc thu bit lẫn cập nhật chỉ số.
+\clearpage
+% Editorial group 4
+\subsection{Định nghĩa latency và khoảng cách giao dịch}
+Đặt $c_0,c_O$ là chỉ số cạnh nhận và cạnh công bố. Latency tính bằng số khoảng clock, không đếm bao gồm cả hai đầu:
+\begin{equation}\label{eq:ch4-latency}
+L=c_O-c_0,\qquad T_{decode}=L/f_{clk}.
+\end{equation}
+Khi lịch được xác nhận, có thể chia L thành khoảng nhận/khởi tạo, Forward Processing, chuẩn bị traceback, traceback và công bố. Những khoảng này phải liên tiếp, không chồng lặp hoặc đếm hai lần cạnh chung. Hiện từng thành phần và tổng L còn TBD; tám bước Trellis và tám bước traceback không đủ để suy L.
+
+Gọi II là số khoảng clock giữa hai cạnh chấp nhận word liên tiếp ở chế độ hoạt động đã chốt. Với mỗi word cho8 bit thông tin, throughput dài hạn có điều kiện là:
+\begin{equation}\label{eq:ch4-throughput}
+R_{word}=\frac{f_{clk}}{II},\quad R_{info}=\frac{8f_{clk}}{II},\quad R_{encoded}=\frac{16f_{clk}}{II}.
+\end{equation}
+Các biểu thức không khẳng định thiết kế có pipeline giao dịch. II còn phụ thuộc thời điểm về IDLE và giao thức nguồn; không mặc nhiên đồng nhất II với L hoặc8. Tần số200 MHz chỉ tương ứng chu kỳ5 ns tại điểm đó, không đồng nghĩa giải mã một word trong5 ns.
+\subsection{Lịch chu kỳ và ràng buộc timing cần bổ sung}
+Bảng~\ref{tab:ch4-cycle-pending} dành cho lịch chi tiết, tiếp nối Bảng~\ref{tab:ch3-fsm-cycle-pending}. Mỗi cạnh cần chỉ rõ dữ liệu trước cạnh được lấy mẫu và register đổi sau cạnh. Việc xác nhận lịch chức năng khác với chứng minh timing vật lý5 ns; STA còn cần thư viện, PVT và ràng buộc I/O.
+% TODO -- Bảng lịch hệ thống: cột Cycle index, FSM trước/sau, enable, symbol/pointer,
+% dữ liệu trước cạnh, register sau cạnh, output/done; hàng theo toàn giao dịch.
+% Nguồn RTL/lịch được xác nhận. Không điền cycle index hoặc mức enable bằng giả định.
+\begin{table}[H]\centering
+\parbox[c][1.5cm][c]{\linewidth}{\mbox{}}
+\caption{Vị trí bổ sung lịch cập nhật toàn hệ thống theo chu kỳ (TBD).}\label{tab:ch4-cycle-pending}
+\ifshowfigurenotes{\small\raggedright\noindent\textbf{TODO --- Bổ sung bảng: }
+Cột: cycle index, FSM trước/sau, enable từng khối, symbol/pointer, dữ liệu lấy mẫu, register cập nhật, output/done. Hàng: nhận word,8 bước forward, nạp state,8 bước traceback, OUTPUT và IDLE. Nguồn: RTL và timing đã xác nhận; cycle index, mức điều khiển và L/II hiện TBD.\par}\fi
+\end{table}
+\clearpage
+% Editorial group 5
+\section{Decoding Example}\label{sec:ch4-example}
+\subsection{Dữ liệu và quy ước tính toán}
+Ví dụ dùng cùng word thông tin $10110010$ ở Mục~\ref{sec:ch3-tbu}, encoder ban đầu00 và input mã hóa $1110000101111110$ (hex E17E). Symbol theo MSB-first; ACS tie ưu tiên A, TBD tie ưu tiên state index nhỏ. Đây là phép tính tham chiếu theo quy ước đề xuất, không phải waveform, kết quả mô phỏng RTL hoặc minh chứng coverage.
+\subsection{Diễn tiến Branch Metric và Path Metric}
+Bảng~\ref{tab:ch4-example} dùng vector BM theo thứ tự symbol dự đoán $(00,01,10,11)$; metric nhánh thực được ánh xạ theo bảng Trellis. PM có thứ tự $(S_0,S_1,S_2,S_3)$, decision theo cùng thứ tự state đích. Ký hiệu $\infty$ trong bảng là số31, không phải phép cộng vô hạn không cần bảo vệ.
+% TODO -- Diễn tiến thuật toán cho word mã hóa E17E.; cột: $k$, $r_k$, BM $(00,01,10,11)$, $PM_{k+1}$, Decision. Nguồn: trình tự kiến trúc hoặc phép tính tham chiếu; không điền timing chưa xác nhận.
+\begin{table}[H]\centering
+\caption{Diễn tiến thuật toán cho word mã hóa E17E.}\label{tab:ch4-example}
+\begin{tabularx}{\linewidth}{@{}ccccc@{}}\toprule
+$k$&$r_k$&BM $(00,01,10,11)$&$PM_{k+1}$&Decision\\\midrule
+0&11&$(2,1,1,0)$&$(2,\infty,0,\infty)$&0000\\
+1&10&$(1,2,0,1)$&$(3,0,3,2)$&0000\\
+2&00&$(0,1,1,2)$&$(2,3,0,3)$&1111\\
+3&01&$(1,0,2,1)$&$(3,2,3,0)$&0000\\
+4&01&$(1,0,2,1)$&$(3,0,3,2)$&1111\\
+5&11&$(2,1,1,0)$&$(0,3,2,3)$&1111\\
+6&11&$(2,1,1,0)$&$(2,3,0,3)$&0000\\
+7&10&$(1,2,0,1)$&$(3,0,3,2)$&0000\\
+\bottomrule\end{tabularx}\end{table}
+PM đầu là $(0,31,31,31)$. Sau tám bước, PM cuối $(3,0,3,2)$ chọn state01 với metric0. Trong ví dụ này cả bốn Pj đều có nội dung $00110100$ sau tám lần ghi; đây là kết quả của dữ liệu ví dụ, không phải tính chất tổng quát của PMU.
+\subsection{Traceback và đối chiếu kết quả}
+Bắt đầu state01 tại lớp8, đọc pointer7 về0, thu các bit theo thứ tự ngược $0,1,0,0,1,1,0,1$. Ghi bit bước k vào vị trí $7-k$ cho word output $10110010$ và state cuối traceback00. Các predecessor/decision từng bước đã có ở Bảng~\ref{tab:ch3-tbu-example}. Minimum0 chứng minh đường khớp chính xác cho input ví dụ, không chứng minh mọi lỗi kênh đều sửa đúng hoặc mọi giao dịch RTL có timing đúng.
+\clearpage
+% Editorial group 6
+\section{Special Operating Conditions}\label{sec:ch4-special}
+\subsection{Reset và yêu cầu xuất hiện trong Busy}
+Theo giao thức đề xuất, reset tích cực thấp hủy word đang xử lý ở bất kỳ pha nào; done không được dùng để xác nhận phần kết quả chưa hoàn thành. Nếu một word đã được công bố trước reset thì đó là giao dịch đã hoàn thành, không bị diễn giải lại thành word dở dang. Ưu tiên ở đúng cạnh reset/output và ràng buộc nhả reset cần được xác nhận trong RTL.
+
+Enable xuất hiện khi Busy bị bỏ qua, không lưu hàng đợi và không khởi động lại thuật toán. Enable giữ cao khi FSM quay về IDLE có thể làm nhận word mới với cơ chế lấy mẫu mức; việc ngăn tái kích hoạt cần quyết định giao thức, không tự thêm edge detector.
+% TODO -- Các tình huống biên cần kiểm tra ở mức hệ thống.; cột: Tình huống, Hành vi cần đối chiếu. Nguồn: trình tự kiến trúc hoặc phép tính tham chiếu; không điền timing chưa xác nhận.
+\begin{table}[H]\centering
+\caption{Các tình huống biên cần kiểm tra ở mức hệ thống.}\label{tab:ch4-special}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Tình huống&Hành vi cần đối chiếu\\\midrule
+Reset pha tiến&Hủy word; metric/survivor dở dang không được xuất.\\
+Reset traceback&Hủy thu bit; không done cho word chưa đủ.\\
+Enable trong Busy&Không ghi đè input hoặc tạo giao dịch treo.\\
+Word liên tiếp&Khởi tạo PM độc lập, giữ đúng liên hệ input/output.\\
+Metric bằng nhau&Áp dụng cùng tie-breaking ở ACS, TBD và model.\\
+Input có lỗi&Chọn đường metric nhỏ nhất; không cam kết sửa mọi lỗi.\\
+\bottomrule\end{tabularx}\end{table}
+\subsection{Giao dịch liên tiếp và dữ liệu còn lưu}
+PM, decision và vùng thu bit của word trước không được làm thay đổi kết quả word kế tiếp. Ghi đè đủ tám lớp PMU chỉ an toàn nếu không đọc sớm; vùng thu kết quả phải đủ tám vị trí trước xuất. Khoảng cách tối thiểu giữa các yêu cầu còn TBD theo lịch IDLE/OUTPUT, không suy từ độ dài done đề xuất.
+\subsection{Hòa metric và input không phải codeword}
+Với input nhị phân bất kỳ, decoder vẫn thực hiện đủ tám bước và chọn đường gần nhất theo Hamming Distance. Nếu nhiều đường có cùng metric, kết quả xác định phụ thuộc tie đã thống nhất; reference model chọn codeword tùy ý khi hòa có thể báo sai dù minimum giống nhau. Input X/Z nằm ngoài tập word nhị phân hợp lệ, cần được phát hiện ở testbench.
+
+Các hình giao thức tại Hình~\ref{fig:ch1-protocol} và Hình~\ref{fig:ch3-top_timing} cần bổ sung các tình huống trên sau khi lịch được chốt. Chương này không tạo thêm waveform hoặc kết quả PPA để thay thế dữ liệu RTL chưa có.
+\label{page:ch4-end}

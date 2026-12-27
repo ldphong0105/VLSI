@@ -2,9 +2,5 @@
 // File created by:  xrun
 // Do not modify this file
 //
--timescale
-1ns/1ps
--COVERAGE
-all
--COVFILE
-scripts/xcelium_cov.ccf
+-ACCESS
++rwc

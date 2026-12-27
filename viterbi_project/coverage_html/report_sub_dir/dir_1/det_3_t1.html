@@ -1,0 +1,278 @@
+<HTML>
+<HEAD>
+<link type="text/css" rel="stylesheet" href="../../imc.css"></link>
+<script type="text/javascript" src="../../sortable.js"></script>
+<TITLE>IMC Report: /tmp/v12_pkg/coverage_html</TITLE></HEAD>
+<BODY>
+<A NAME="_topcov"></A>
+<P class="summary_title">Coverage   Summary Report, Instance-Based</P>
+
+<P class="fs"><A STYLE="float: left" class="namet" HREF="../../index.html">Top Level Summary</A><A STYLE="float: right" class="namet" HREF="../../legend.html">Legend and Help</A></P>
+<BR>
+<TABLE class="detail_header"><TR class="detail"><TD>
+
+<B>Instance name: </B><A HREF="../dir_1/summ_0_t1.html" class="namet">viterbi_top</A>.u_acs<BR>
+
+<B>Type name: </B>acs<BR>
+
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR>
+
+</TD></TR></TABLE>
+
+<BR>
+<P class="subtitle">Coverage Summary Report, Instance-Based</P>
+<TABLE class="sortable sml summary_table" id="totalTable">
+
+
+<TR><TH class="wht">Overall</TH>
+<TH class="wht">Overall Covered</TH>
+<TH class="wht">Block</TH>
+<TH class="wht">Expression</TH>
+<TH class="wht">Toggle</TH>
+<TH class="wht">FSM&nbsp;State</TH>
+<TH class="wht">FSM&nbsp;Transition</TH>
+<TH class="wht">Assertion</TH>
+<TH class="wht">CoverGroup</TH>
+<TH class="wht">CoverGroup Covered</TH>
+<TH class="wht">name</TH>
+
+</TR>
+
+<TR><TD class="range90to94"><A HREF="">93.73%</A></TD>
+<TD class="range95to99"><A HREF="">95.96%&nbsp;(95/99)</A></TD>
+<TD class="range90to94"><A HREF="#_Blockcov">90.00%&nbsp;(18/20)</A></TD>
+<TD class="rangenone">n/a</TD>
+<TD class="range95to99"><A HREF="#_Togglecov">97.47%&nbsp;(77/79)</A></TD>
+<TD class="rangenone">n/a</TD>
+<TD class="rangenone">n/a</TD>
+<TD class="rangenone">n/a</TD>
+<TD class="rangenone">n/a</TD>
+<TD class="rangenone">n/a</TD>
+<TD class="namecell">u_acs</TD>
+
+</TR>
+
+
+</TABLE>
+<BR><BR><A NAME="_Blockcov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR Block Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR><B>Number of covered blocks: </B>18 of 20<BR>
+<B>Number of uncovered blocks: </B>2 of 20<BR>
+<B>Number of excluded blocks: </B>0<BR>
+<B>Number of unreachable blocks: </B>0<BR>
+
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+Count  Block Line  Kind                 Origin Source Code                    
+------------------------------------------------------------------------------
+1      1     33    code block           33     always @* begin                
+1      2     35    a case item of       34     2'd0: pm_scan = pm0;           
+1      3     36    a case item of       34     2'd1: pm_scan = pm1;           
+1      4     37    a case item of       34     2'd2: pm_scan = pm2;           
+1      5     38    a case item of       34     2'd3: pm_scan = pm3;           
+1      6     34    implicit default     34     case (sub_state)               
+1      7     42    code block           42     always @(posedge clk or negedge rstn) begin 
+1      8     43    true part of         43     if (!rstn) begin               
+1      9     49    false part of        43     end else begin                 
+1      10    50    true part of         50     if (transaction_init) begin    
+1      11    55    false part of        50     end else if (pmu_en) begin     
+1      12    55    true part of         55     end else if (pmu_en) begin     
+1      13    58    a case item of       57     2'd0: tmp_pm &lt;= win_pm;     
+1      14    59    a case item of       57     2'd1: begin                    
+1      15    63    a case item of       57     2'd2: tmp_pm &lt;= win_pm;     
+1      16    64    a case item of       57     2'd3: begin                    
+1      17    65    true part of         65     if (commit_pm) begin           
+0      18    65    implicit else        65     if (commit_pm) begin           
+0      19    57    implicit default     57     case (sub_state)               
+1      20    55    implicit else        55     end else if (pmu_en) begin     
+
+</PRE>
+<A NAME="_Expressioncov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR Expression Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR><B>Number of covered expressions: </B>0 of 0<BR>
+<B>Number of uncovered expressions: </B>0 of 0<BR>
+<B>Number of excluded expressions: </B>0<BR>
+<B>Number of unreachable expressions: </B>0<BR>
+
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+index  | grade         | line   | expression                                         
+-------------------------------------------------------------------------------------
+
+
+0 items found
+
+</PRE>
+<A NAME="_Togglecov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR Toggle Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR><B>Number of covered signal bits: </B>77 of 79<BR>
+<B>Number of uncovered signal bits: </B>2 of 79<BR>
+<B>Number of excluded signal bits: </B>0<BR>
+<B>Number of unreachable signal bits: </B>0<BR>
+<B>Number of signal bits partially toggled(rise): </B>0 of 79<BR>
+<B>Number of signal bits partially toggled(fall): </B>0 of 79<BR>
+
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+Hit(Full)  Hit(Rise)  Hit(Fall)  Signal                    
+-----------------------------------------------------------
+1          1          1          clk                       
+1          1          1          rstn                      
+1          1          1          transaction_init          
+1          1          1          pmu_en                    
+1          1          1          commit_pm                 
+1          1          1          sub_state[1]              
+1          1          1          sub_state[0]              
+1          1          1          h_a[1]                    
+1          1          1          h_a[0]                    
+1          1          1          pm_scan[4]                
+1          1          1          pm_scan[3]                
+1          1          1          pm_scan[2]                
+1          1          1          pm_scan[1]                
+1          1          1          pm_scan[0]                
+1          1          1          d_out                     
+0          0          0          pm0[4]                    
+0          0          0          pm0[3]                    
+1          1          1          pm0[2]                    
+1          1          1          pm0[1]                    
+1          1          1          pm0[0]                    
+1          1          1          pm1[4]                    
+1          1          1          pm1[3]                    
+1          1          1          pm1[2]                    
+1          1          1          pm1[1]                    
+1          1          1          pm1[0]                    
+1          1          1          pm2[4]                    
+1          1          1          pm2[3]                    
+1          1          1          pm2[2]                    
+1          1          1          pm2[1]                    
+1          1          1          pm2[0]                    
+1          1          1          pm3[4]                    
+1          1          1          pm3[3]                    
+1          1          1          pm3[2]                    
+1          1          1          pm3[1]                    
+1          1          1          pm3[0]                    
+1          1          1          tmp_pm[4]                 
+1          1          1          tmp_pm[3]                 
+1          1          1          tmp_pm[2]                 
+1          1          1          tmp_pm[1]                 
+1          1          1          tmp_pm[0]                 
+1          1          1          h_b[1]                    
+1          1          1          h_b[0]                    
+1          1          1          sum_h_ina[4]              
+1          1          1          sum_h_ina[3]              
+1          1          1          sum_h_ina[2]              
+1          1          1          sum_h_ina[1]              
+1          1          1          sum_h_ina[0]              
+1          1          1          sum_h_inb[4]              
+1          1          1          sum_h_inb[3]              
+1          1          1          sum_h_inb[2]              
+1          1          1          sum_h_inb[1]              
+1          1          1          sum_h_inb[0]              
+1          1          1          cand_a[5]                 
+1          1          1          cand_a[4]                 
+1          1          1          cand_a[3]                 
+1          1          1          cand_a[2]                 
+1          1          1          cand_a[1]                 
+1          1          1          cand_a[0]                 
+1          1          1          cand_b[5]                 
+1          1          1          cand_b[4]                 
+1          1          1          cand_b[3]                 
+1          1          1          cand_b[2]                 
+1          1          1          cand_b[1]                 
+1          1          1          cand_b[0]                 
+1          1          1          eff_a[4]                  
+1          1          1          eff_a[3]                  
+1          1          1          eff_a[2]                  
+1          1          1          eff_a[1]                  
+1          1          1          eff_a[0]                  
+1          1          1          eff_b[4]                  
+1          1          1          eff_b[3]                  
+1          1          1          eff_b[2]                  
+1          1          1          eff_b[1]                  
+1          1          1          eff_b[0]                  
+1          1          1          win_pm[4]                 
+1          1          1          win_pm[3]                 
+1          1          1          win_pm[2]                 
+1          1          1          win_pm[1]                 
+1          1          1          win_pm[0]                 
+
+</PRE>
+<A NAME="_Fsmcov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR Fsm Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR>
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+
+0 items found
+
+</PRE>
+<A NAME="_Assertioncov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR Assertion Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR><B>Number of covered assertions: </B>0 of 0<BR>
+<B>Number of uncovered assertions: </B>0 of 0<BR>
+<B>Number of excluded assertions: </B>0<BR>
+
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+Finished Failed Assertion                      Line  Source Code                    
+------------------------------------------------------------------------------------
+
+0 items found
+
+</PRE>
+<A NAME="_CoverGroupcov"></A>
+<P class="detail_title">     Covered+Uncovered+Excluded+UNR CoverGroup Detail Report, Instance Based</P>
+<P class="fs"><A STYLE="float: right" class="namet" HREF="#_topcov">To Top</A></P><BR>
+
+<TABLE class="detail_header"><TR class="detail"><TD>
+<B>Instance name: </B>viterbi_top.u_acs<BR>
+<B>Type name: </B>acs<BR>
+<B>File name: </B><A HREF="/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v" TARGET="_blank">/home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v</A><BR><B>Number of covered cover bins: </B>0 of 0<BR>
+<B>Number of uncovered cover bins: </B>0 of 0<BR>
+<B>Number of excluded cover bins: </B>0<BR>
+
+
+</TD></TR></TABLE>
+
+</TD></TR></TABLE>
+
+<PRE class="detail_report_text">
+
+0 items found
+
+</PRE>

@@ -2,4 +2,5 @@
 // File created by:  xrun
 // Do not modify this file
 
-s1::(17Dec2026:10:32:56):( xrun -64bit -sv -incdir Testbench -f RTL/files.f Testbench/tb_viterbi_top.v +BIN_FILES -timescale 1ns/1ps -coverage all -covfile scripts/xcelium_cov.ccf -covworkdir build/sim_rtl_final/cov_work -xmlibdirname build/sim_rtl_final/xcelium.d -l build/sim_rtl_final/xrun.log )&&(build/sim_rtl_final/xcelium.d/env.d/env.history.17Dec2026_10_32_56)
+s1::(27Dec2026:14:12:44):( xrun -64bit -access +rwc -coverage all -covworkdir /tmp/v12_pkg/cov_work -covdut viterbi_top -incdir Testbench -f RTL_seq_v12/files.f Testbench/tb_viterbi_seq_v12.v -l /tmp/v12_pkg/xrun_full.log -xmlibdirname /tmp/v12_pkg/xcelium.d )&&(/tmp/v12_pkg/xcelium.d/env.d/env.history.27Dec2026_14_12_44)
+s2::(27Dec2026:14:12:50):( xrun -64bit -access +rwc +QUICK -incdir Testbench -f RTL_seq_v12/files.f Testbench/tb_viterbi_seq_v12.v -input /tmp/shm.tcl -l /tmp/v12_pkg/xrun_wave.log -xmlibdirname /tmp/v12_pkg/xcelium.d )&&(/tmp/v12_pkg/xcelium.d/env.d/env.history.27Dec2026_14_12_50)

@@ -2,27 +2,27 @@
 // File created by:  xrun
 // Do not modify this file
 //
-+BIN_FILES
++QUICK
 -amsdlibdir
-build/sim_rtl_final/xcelium.d/AMSD
--COVWORKDIR
-build/sim_rtl_final/cov_work
+/tmp/v12_pkg/xcelium.d/AMSD
+-INPUT
+/tmp/shm.tcl
 -MESSAGES
 +EMGRLOG
-build/sim_rtl_final/xrun.log
+/tmp/v12_pkg/xrun_wave.log
 -XLSTIME
-1797478376
+1798355570
 -XLKEEP
 -XLMODE
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d
 -RUNMODE
 -CDSLIB
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/cds.lib
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d/cds.lib
 -HDLVAR
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/hdl.var
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d/hdl.var
 -XLNAME
 xrun
 -XLVERSION
 "TOOL:	xrun(64)	24.09-s013"
 -XLNAME
-./build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/edabk_35278
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d/edabk_21398

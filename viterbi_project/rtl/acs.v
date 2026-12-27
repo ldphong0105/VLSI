@@ -5,67 +5,73 @@ module acs (
     input  wire       clk,
     input  wire       rstn,
     input  wire       transaction_init,
-    input  wire       acs_en,
     input  wire       pmu_en,
-    input  wire [1:0] h1, h2, h3, h4, h5, h6, h7, h8,
-    output wire [4:0] pm0, pm1, pm2, pm3,
-    output wire       d0, d1, d2, d3
+    input  wire       commit_pm,
+    input  wire [1:0] sub_state,
+    input  wire [1:0] h_a,
+    output reg  [4:0] pm_scan,
+    output wire       d_out
 );
-    acs_butterfly #(.INIT_PM(5'd0)) u_acs1 (
-        .clk              (clk),
-        .rstn             (rstn),
-        .transaction_init (transaction_init),
-        .acs_en           (acs_en),
-        .pmu_en           (pmu_en),
-        .sum_h_ina        (pm0),
-        .sum_h_inb        (pm1),
-        .h_a              (h1),
-        .h_b              (h2),
-        .pm_out           (pm0),
-        .sur_h_out        (d0)
-    );
+    localparam [4:0] INF = 5'd31;
 
-    acs_butterfly #(.INIT_PM(5'd31)) u_acs2 (
-        .clk              (clk),
-        .rstn             (rstn),
-        .transaction_init (transaction_init),
-        .acs_en           (acs_en),
-        .pmu_en           (pmu_en),
-        .sum_h_ina        (pm2),
-        .sum_h_inb        (pm3),
-        .h_a              (h5),
-        .h_b              (h6),
-        .pm_out           (pm1),
-        .sur_h_out        (d1)
-    );
+    reg [4:0] pm0, pm1, pm2, pm3;
+    reg [4:0] tmp_pm;
 
-    acs_butterfly #(.INIT_PM(5'd31)) u_acs3 (
-        .clk              (clk),
-        .rstn             (rstn),
-        .transaction_init (transaction_init),
-        .acs_en           (acs_en),
-        .pmu_en           (pmu_en),
-        .sum_h_ina        (pm0),
-        .sum_h_inb        (pm1),
-        .h_a              (h3),
-        .h_b              (h4),
-        .pm_out           (pm2),
-        .sur_h_out        (d2)
-    );
+    wire [1:0] h_b       = 2'd2 - h_a;
+    wire [4:0] sum_h_ina = sub_state[1] ? pm2 : pm0;
+    wire [4:0] sum_h_inb = sub_state[1] ? pm3 : pm1;
 
-    acs_butterfly #(.INIT_PM(5'd31)) u_acs4 (
-        .clk              (clk),
-        .rstn             (rstn),
-        .transaction_init (transaction_init),
-        .acs_en           (acs_en),
-        .pmu_en           (pmu_en),
-        .sum_h_ina        (pm2),
-        .sum_h_inb        (pm3),
-        .h_a              (h7),
-        .h_b              (h8),
-        .pm_out           (pm3),
-        .sur_h_out        (d3)
-    );
+    wire [5:0] cand_a = {1'b0, sum_h_ina} + {4'b0, h_a};
+    wire [5:0] cand_b = {1'b0, sum_h_inb} + {4'b0, h_b};
+
+    wire [4:0] eff_a = (sum_h_ina == INF) ? INF : ((cand_a > 6'd31) ? INF : cand_a[4:0]);
+    wire [4:0] eff_b = (sum_h_inb == INF) ? INF : ((cand_b > 6'd31) ? INF : cand_b[4:0]);
+
+    assign d_out = (eff_a > eff_b);
+    wire [4:0] win_pm = d_out ? eff_b : eff_a;
+
+    always @* begin
+        case (sub_state)
+            2'd0: pm_scan = pm0;
+            2'd1: pm_scan = pm1;
+            2'd2: pm_scan = pm2;
+            2'd3: pm_scan = pm3;
+        endcase
+    end
+
+    always @(posedge clk or negedge rstn) begin
+        if (!rstn) begin
+            pm0    <= 5'd0;
+            pm1    <= INF;
+            pm2    <= INF;
+            pm3    <= INF;
+            tmp_pm <= 5'd0;
+        end else begin
+            if (transaction_init) begin
+                pm0 <= 5'd0;
+                pm1 <= INF;
+                pm2 <= INF;
+                pm3 <= INF;
+            end else if (pmu_en) begin
+                // Scan order 0 -> 2 -> 1 -> 3: reuse pm0/pm1 immediately after state 2
+                case (sub_state)
+                    2'd0: tmp_pm <= win_pm;
+                    2'd1: begin
+                        pm0 <= tmp_pm;
+                        pm1 <= win_pm;
+                    end
+                    2'd2: tmp_pm <= win_pm;
+                    2'd3: begin
+                        if (commit_pm) begin
+                            pm2 <= pm1;
+                            pm1 <= tmp_pm;
+                            pm3 <= win_pm;
+                        end
+                    end
+                endcase
+            end
+        end
+    end
 endmodule
 
 `default_nettype wire

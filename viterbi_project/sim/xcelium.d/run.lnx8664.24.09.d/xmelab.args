@@ -2,27 +2,23 @@
 // File created by:  xrun
 // Do not modify this file
 //
-+BIN_FILES
++QUICK
 -amsdlibdir
-build/sim_rtl_final/xcelium.d/AMSD
--timescale
-1ns/1ps
--COVERAGE
-all
--COVFILE
-scripts/xcelium_cov.ccf
+/tmp/v12_pkg/xcelium.d/AMSD
+-ACCESS
++rwc
 -XMLIBDIRNAME
-build/sim_rtl_final/xcelium.d
+/tmp/v12_pkg/xcelium.d
 -no_analogsolver
 -MESSAGES
 -dms_perf
 -XLMODE
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d
 -RUNMODE
 -CDSLIB
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/cds.lib
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d/cds.lib
 -HDLVAR
-build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/hdl.var
+/tmp/v12_pkg/xcelium.d/run.lnx8664.24.09.d/hdl.var
 -WORK
 worklib
 -HASXLMODE

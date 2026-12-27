@@ -7,5 +7,5 @@
 -COVERAGE
 all
 -COVWORKDIR
-build/sim_rtl_final/cov_work
+/tmp/v12_pkg/cov_work
 -UPDATE

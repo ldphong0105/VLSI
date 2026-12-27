@@ -1,9 +1,9 @@
-1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/fsm_control.v
-1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/viterbi_top.v
-1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/pmu.v
-1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/bmu.v
+1798126243 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/viterbi_top.v
+1798117206 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v9/tbd.v
+1798126243 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/traceback.v
+1798126243 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/acs.v
 1797264013 /home/nuv_k66/phong_k68/VLSI/RTL/tbu.v
-1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/acs.v
-1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/acs_butterfly.v
-1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/tbd.v
-1797262082 /home/nuv_k66/phong_k68/VLSI/Testbench/tb_viterbi_top.v
+1798118647 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v10/pmu.v
+1798118647 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v10/bmu.v
+1798126243 /home/nuv_k66/phong_k68/VLSI/Testbench/tb_viterbi_seq_v12.v
+1798126243 /home/nuv_k66/phong_k68/VLSI/RTL_seq_v12/fsm_control.v

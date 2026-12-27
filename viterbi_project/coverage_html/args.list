@@ -1,0 +1,7 @@
+-html
+-htmldir
+/home/phong/VLSI/build/coverage_html
+-code
+bcesft
+-summary
+/home/phong/VLSI/build/cov_merged.ucdb

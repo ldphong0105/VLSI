@@ -1,0 +1,26 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
++BIN_FILES
+-amsdlibdir
+build/sim_rtl_final/xcelium.d/AMSD
+-COVWORKDIR
+build/sim_rtl_final/cov_work
+-MESSAGES
++EMGRLOG
+build/sim_rtl_final/xrun.log
+-XLSTIME
+1797478376
+-XLKEEP
+-XLMODE
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d
+-RUNMODE
+-CDSLIB
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/cds.lib
+-HDLVAR
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/hdl.var
+-XLNAME
+xrun
+-XLVERSION
+"TOOL:	xrun(64)	24.09-s013"

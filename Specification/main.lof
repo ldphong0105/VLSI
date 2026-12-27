@@ -1,34 +1,36 @@
 \babel@toc {vietnamese}{}\relax 
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1.1}{\ignorespaces Quy trình chức năng của một giao dịch giải mã Viterbi.}}{2}{figure.caption.11}%
-\contentsline {figure}{\numberline {1.2}{\ignorespaces Encoder tham chiếu với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$.}}{4}{figure.caption.13}%
-\contentsline {figure}{\numberline {1.3}{\ignorespaces State Transition và Trellis tám bước của mã chập.}}{5}{figure.caption.15}%
-\contentsline {figure}{\numberline {1.4}{\ignorespaces Phân biệt Survivor Decision và Decoded Bit trong Traceback.}}{7}{figure.caption.16}%
-\contentsline {figure}{\numberline {1.5}{\ignorespaces Kiến trúc tổng thể và giao diện ngoài của viterbi\_top.}}{8}{figure.caption.17}%
-\contentsline {figure}{\numberline {1.6}{\ignorespaces Các sự kiện và quan hệ thời gian của giao thức top-level.}}{11}{figure.caption.19}%
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Quy trình chức năng của một giao dịch giải mã Viterbi theo kiến trúc RTL\_seq\_v12 (Latency = 78 chu kỳ).}}{3}{figure.caption.11}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Cấu trúc Convolutional Encoder tham chiếu với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$.}}{6}{figure.caption.13}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces State Transition Diagram và lưới Trellis 8 bước của mã chập $K=3, R=1/2$.}}{7}{figure.caption.15}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Phân biệt Survivor Decision bit và Decoded bit trong quá trình Traceback.}}{8}{figure.caption.16}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces Sơ đồ khối tổng thể và giao diện ngoài của module viterbi\_top (kiến trúc 5 Hard Macro).}}{9}{figure.caption.17}%
+\contentsline {figure}{\numberline {1.6}{\ignorespaces Giao thức bắt tay và quan hệ thời gian tại giao diện top-level (Latency = 78 chu kỳ, II = 79 chu kỳ).}}{10}{figure.caption.19}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces Phân chia Datapath, Control Path và hai pha xử lý theo word.}}{13}{figure.caption.20}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Kết nối chi tiết các instance bên trong viterbi\_top.}}{15}{figure.caption.22}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces Đường symbol, Branch Metric và hồi tiếp Path Metric.}}{20}{figure.caption.28}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces Đường đọc survivor memory và tập hợp bit thông tin.}}{21}{figure.caption.30}%
-\contentsline {figure}{\numberline {2.5}{\ignorespaces Các mốc phụ thuộc dữ liệu giữa Forward Processing và Traceback.}}{23}{figure.caption.32}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Phân chia Datapath và Control Path trong kiến trúc Folded RTL\_seq\_v12.}}{12}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Lộ trình tối ưu hóa kiến trúc từ phiên bản song song v1 đến phiên bản Folded Hard-Macro v12.}}{12}{figure.caption.21}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Sơ đồ kết nối chi tiết 5 Hard Macro bên trong viterbi\_top (RTL\_seq\_v12).}}{14}{figure.caption.23}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Cấu trúc chức năng của BMU.}}{26}{figure.caption.33}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Sự kiện lấy mẫu và truyền Branch Metric.}}{29}{figure.caption.37}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Cấu trúc Add--Compare--Select cho một state đích.}}{30}{figure.caption.38}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Các mốc cộng, chọn và cung cấp decision cho PMU.}}{33}{figure.caption.41}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Bốn thanh ghi lưu Survivor Decision trong PMU.}}{35}{figure.caption.43}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces Ghi survivor và giữ bộ nhớ cho Traceback.}}{38}{figure.caption.46}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces Logic tổ hợp xác định best state.}}{39}{figure.caption.47}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces Ổn định metric cuối và lấy mẫu best state.}}{41}{figure.caption.50}%
-\contentsline {figure}{\numberline {3.9}{\ignorespaces Chọn decision, khôi phục predecessor và thu decoded bit.}}{42}{figure.caption.51}%
-\contentsline {figure}{\numberline {3.10}{\ignorespaces Nạp state, thu decoded bit và cập nhật predecessor.}}{46}{figure.caption.55}%
-\contentsline {figure}{\numberline {3.11}{\ignorespaces Các thành phần chức năng của FSM CONTROL.}}{47}{figure.caption.56}%
-\contentsline {figure}{\numberline {3.12}{\ignorespaces Vị trí dành cho sơ đồ bảy trạng thái FSM CONTROL.}}{49}{figure.caption.59}%
-\contentsline {figure}{\numberline {3.13}{\ignorespaces Các sự kiện điều khiển và cập nhật chỉ số của FSM.}}{51}{figure.caption.61}%
-\contentsline {figure}{\numberline {3.14}{\ignorespaces Tích hợp module và các đường hồi tiếp của VITERBI\_TOP.}}{52}{figure.caption.63}%
-\contentsline {figure}{\numberline {3.15}{\ignorespaces Giao thức top-level và các mốc nội bộ toàn giao dịch.}}{55}{figure.caption.66}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ khối chi tiết của BMU (RTL\_seq\_v10/bmu.v).}}{20}{figure.caption.27}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Sơ đồ khối chi tiết của ACS Folded (RTL\_seq\_v12/acs.v).}}{21}{figure.caption.29}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Sơ đồ khối macro traceback hợp nhất u\_pmu và u\_tbu (RTL\_seq\_v12/traceback.v).}}{23}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Sơ đồ khối tuần tự của module tbd (RTL\_seq\_v9/tbd.v).}}{25}{figure.caption.34}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Biểu đồ chuyển trạng thái 7-state FSM của module fsm\_control (RTL\_seq\_v12).}}{26}{figure.caption.36}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Cấu trúc phân cấp 5 Hard Macro của module viterbi\_top (RTL\_seq\_v12).}}{28}{figure.caption.38}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Trình tự chức năng hoàn chỉnh của một giao dịch giải mã.}}{58}{figure.caption.69}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Các quan hệ lấy mẫu giữa BMU, ACS, PMU và TBU.}}{59}{figure.caption.70}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Lưu đồ thực thi theo từng pha và số chu kỳ tương ứng của một giao dịch (RTL\_seq\_v12).}}{30}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Waveform mô phỏng thực tế trên xsim cho một giao dịch hoàn chỉnh 16'hE17E $\rightarrow $ 8'hB2 (Latency = 78 chu kỳ).}}{32}{figure.caption.41}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Waveform mô phỏng thực tế trên xsim kiểm chứng Async Reset Abort và bỏ qua Enable khi Busy.}}{34}{figure.caption.45}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Kết quả chạy mô phỏng thực tế PASS 100\% (66,097 giao dịch) của RTL\_seq\_v12 trên Vivado Simulator (xsim).}}{37}{figure.caption.47}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Báo cáo Code Coverage thực tế của RTL\_seq\_v12 trên Cadence IMC 23.09.}}{37}{figure.caption.48}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Sơ đồ Floorplan tỷ lệ thực của 5 Hard Macro trong viterbi\_top v12 (Die = 6,966.06 $\mu $m$^2$).}}{40}{figure.caption.50}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Ảnh chụp Layout thực tế trên Cadence Innovus cho bản phân cấp mềm 6 khối (v6).}}{41}{figure.caption.52}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Ảnh chụp Layout thực tế trên Cadence Innovus cho phương án 6 vùng Fence (v11).}}{42}{figure.caption.53}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Ảnh chụp Layout thực tế trên Cadence Innovus (chế độ Amoeba) cho kiến trúc cuối cùng v12 gồm 5 Hard Macro.}}{43}{figure.caption.54}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Ảnh chụp Physical Routing (chế độ Place/Phys) của viterbi\_top v12 với 0 lỗi DRC trên Cadence Innovus.}}{43}{figure.caption.55}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Ảnh chụp Physical Layout của Hard Macro u\_fsm\_ctrl (fsm\_control, 35.42 $\times $ 52.36 $\mu $m).}}{44}{figure.caption.56}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Ảnh chụp Physical Layout của Hard Macro u\_acs (acs, 45.08 $\times $ 36.04 $\mu $m).}}{45}{figure.caption.57}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Ảnh chụp Physical Layout của Hard Macro u\_traceback (pmu + tbu, 28.06 $\times $ 52.36 $\mu $m).}}{46}{figure.caption.58}%
+\contentsline {figure}{\numberline {5.11}{\ignorespaces Ảnh chụp Physical Layout của Hard Macro u\_tbd (tbd, 24.38 $\times $ 14.28 $\mu $m).}}{47}{figure.caption.59}%
+\contentsline {figure}{\numberline {5.12}{\ignorespaces Ảnh chụp Physical Layout của Hard Macro u\_bmu (bmu, 15.64 $\times $ 8.84 $\mu $m).}}{48}{figure.caption.60}%

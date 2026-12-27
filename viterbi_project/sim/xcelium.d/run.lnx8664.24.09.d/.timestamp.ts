@@ -1,0 +1,9 @@
+1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/fsm_control.v
+1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/viterbi_top.v
+1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/pmu.v
+1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/bmu.v
+1797264013 /home/nuv_k66/phong_k68/VLSI/RTL/tbu.v
+1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/acs.v
+1797478365 /home/nuv_k66/phong_k68/VLSI/RTL/acs_butterfly.v
+1797261609 /home/nuv_k66/phong_k68/VLSI/RTL/tbd.v
+1797262082 /home/nuv_k66/phong_k68/VLSI/Testbench/tb_viterbi_top.v

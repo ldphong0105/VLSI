@@ -1,0 +1,23 @@
+set PDK_DIR "/home/edabk/A_25"
+set MACROS {fsm_control bmu acs tbd traceback}
+
+set typ_libs  [list "${PDK_DIR}/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"]
+set fast_libs [list "${PDK_DIR}/lib/sky130_fd_sc_hd__ff_100C_1v95.lib"]
+foreach m $MACROS {
+    lappend typ_libs  "build/asic_macro_v12/macros/${m}/${m}_tt.lib"
+    lappend fast_libs "build/asic_macro_v12/macros/${m}/${m}_ff.lib"
+}
+
+create_library_set -name typ_libs  -timing $typ_libs
+create_library_set -name fast_libs -timing $fast_libs
+
+create_constraint_mode -name func_mode -sdc_files [list "build/asic_macro_v12/top/syn/viterbi_top_v12_syn.sdc"]
+create_rc_corner -name rc_typ -qrc_tech "${PDK_DIR}/qrcTechFile_RCgen"
+
+create_delay_corner -name dc_tt -library_set typ_libs  -rc_corner rc_typ
+create_delay_corner -name dc_ff -library_set fast_libs -rc_corner rc_typ
+
+create_analysis_view -name view_tt -constraint_mode func_mode -delay_corner dc_tt
+create_analysis_view -name view_ff -constraint_mode func_mode -delay_corner dc_ff
+
+set_analysis_view -setup {view_tt} -hold {view_ff}

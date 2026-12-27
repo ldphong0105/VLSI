@@ -1,0 +1,9 @@
+RTL/bmu.v
+RTL/acs.v
+RTL/pmu.v
+RTL/tbd.v
+RTL/tbu.v
+RTL_macro/ctrl_unit.v
+RTL_macro_v3/dp_unit.v
+RTL_macro_v3/mem_tb_unit.v
+RTL_macro_v3/viterbi_top.v

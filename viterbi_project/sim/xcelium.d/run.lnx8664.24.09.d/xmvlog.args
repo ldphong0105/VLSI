@@ -1,0 +1,33 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
+-XLMODE
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d
+-RUNMODE
+-amsdlibdir
+build/sim_rtl_final/xcelium.d/AMSD
+-sv
+-INCDIR
+Testbench
+RTL/fsm_control.v
+RTL/bmu.v
+RTL/acs_butterfly.v
+RTL/acs.v
+RTL/pmu.v
+RTL/tbd.v
+RTL/tbu.v
+RTL/viterbi_top.v
+Testbench/tb_viterbi_top.v
+-XMLIBDIRNAME
+build/sim_rtl_final/xcelium.d
+-CDSLIB
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/cdsrun.lib
+-HDLVAR
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/hdlrun.var
+-no_analogsolver
+-MESSAGES
+-UPDATE
+-XLLIBSTORE
+build/sim_rtl_final/xcelium.d/run.lnx8664.24.09.d/xllibs
+-ALLOWUNBOUND

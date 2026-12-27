@@ -1,0 +1,5 @@
+//
+// File created by:  xrun
+// Do not modify this file
+
+s1::(17Dec2026:10:32:56):( xrun -64bit -sv -incdir Testbench -f RTL/files.f Testbench/tb_viterbi_top.v +BIN_FILES -timescale 1ns/1ps -coverage all -covfile scripts/xcelium_cov.ccf -covworkdir build/sim_rtl_final/cov_work -xmlibdirname build/sim_rtl_final/xcelium.d -l build/sim_rtl_final/xrun.log )&&(build/sim_rtl_final/xcelium.d/env.d/env.history.17Dec2026_10_32_56)

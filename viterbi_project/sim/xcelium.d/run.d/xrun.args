@@ -1,0 +1,24 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
+-64bit
+-sv
+-incdir
+Testbench
+-f
+RTL/files.f
+Testbench/tb_viterbi_top.v
++BIN_FILES
+-timescale
+1ns/1ps
+-coverage
+all
+-covfile
+scripts/xcelium_cov.ccf
+-covworkdir
+build/sim_rtl_final/cov_work
+-xmlibdirname
+build/sim_rtl_final/xcelium.d
+-l
+build/sim_rtl_final/xrun.log

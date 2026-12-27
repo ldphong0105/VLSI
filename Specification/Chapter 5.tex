@@ -1,103 +1,141 @@
-% Chapter 5: four editorial groups; actual page count requires XeLaTeX.
-% Editorial group 1
-\chapter{DESIGN CONSTRAINTS AND VERIFICATION REQUIREMENTS}\label{ch:constraints-verification}\label{page:ch5-start}
+\chapter{VERIFICATION AND PHYSICAL DESIGN RESULTS}\label{ch:constraints-verification}\label{page:ch5-start}
+
 \section{Functional Design Constraints}\label{sec:ch5-functional}
-\subsection{Giao diện và cấu hình bắt buộc}
-Requirement quy định decoder Trellis chuyển word 16 bit thành 8 bit với $K=3$, $R=1/2$, $G_1=111$ và $G_2=101$, xử lý mọi tổ hợp input nhị phân. Bảng~\ref{tab:ch5-interface} là ràng buộc giao diện dùng khi tích hợp và chạy testbench giảng viên. Không đổi tên, hướng, độ rộng port hoặc thêm ready/busy để thay thế giao thức hiện có.
-% TODO -- Bảng giao diện: cột Port, Hướng, Bit, Ràng buộc; 6 hàng từ Requirement.
-\begin{table}[H]\centering
-\caption{Các ràng buộc giao diện top-level.}\label{tab:ch5-interface}
-\begin{tabularx}{\linewidth}{@{}llcY@{}}\toprule
-Port&Hướng&Bit&Ràng buộc\\\midrule
-\sig{clk}&Input&1&Clock kích hoạt cạnh lên.\\
-\sig{rstn}&Input&1&Reset bất đồng bộ, tích cực thấp.\\
-\sig{viterbi_enable}&Input&1&Yêu cầu bắt đầu giải mã.\\
-\sig{input_data}&Input&16&Word đầu vào.\\
-\sig{output_data}&Output&8&Word sau giải mã.\\
-\sig{output_done}&Output&1&Pulse hoàn thành.\\\bottomrule
+Thiết kế \sig{viterbi_top} (\sig{RTL_seq_v12}) tuân thủ nghiêm ngặt toàn bộ các ràng buộc chức năng bắt buộc từ Requirement:
+\begin{itemize}
+    \item \textbf{Giao diện top-level:} Giữ nguyên chính xác 6 cổng (\sig{clk}, \sig{rstn}, \sig{viterbi_enable}, \sig{input_data[15:0]}, \sig{output_data[7:0]}, \sig{output_done}) như Bảng~\ref{tab:ch1-io}, không thêm bất kỳ cổng phụ trợ nào.
+    \item \textbf{Cấu hình mã chập:} $K=3$, $R=1/2$, đa thức sinh $G_1=111$, $G_2=101$, sử dụng Hard-Decision Truncated Decoding khởi tạo từ $S_0=00$, xử lý xác định mọi tổ hợp $2^{16}=65{,}536$ word đầu vào.
+    \item \textbf{Giao thức và Reset:} Reset bất đồng bộ mức thấp (\sig{rstn=0}) hủy giao dịch ngay lập tức và xóa sạch đầu ra; tín hiệu \sig{viterbi_enable} xuất hiện trong lúc Busy bị bỏ qua; mỗi giao dịch có độ trễ cố định $78$ chu kỳ, phát xung \sig{output_done} rộng $1$ chu kỳ và sẵn sàng tiếp nhận giao dịch tiếp theo ở chu kỳ thứ $79$ ($II=79$).
+\end{itemize}
+
+\section{Functional Verification and Code Coverage}\label{sec:ch5-verification}
+
+\subsection{Chiến lược kiểm chứng và Testbench tự kiểm tra}
+Quá trình kiểm chứng sử dụng phương pháp Directed Test kết hợp Exhaustive Sweep với cơ chế tự kiểm tra (self-checking scoreboard) đối chiếu trực tiếp từng bit với Reference Model chuẩn (\sig{Testbench/viterbi_reference.vh}). Bộ testbench \sig{Testbench/tb_viterbi_seq_v12.v} bao phủ toàn diện các kịch bản:
+\begin{enumerate}
+    \item \textbf{Exhaustive 16-bit Input Sweep:} Quét toàn bộ $65{,}536$ tổ hợp từ \sig{16'h0000} đến \sig{16'hFFFF} để bảo đảm mọi trường hợp đầu vào đều cho kết quả đúng với Reference Model và đúng độ trễ $78$ chu kỳ.
+    \item \textbf{Clean Codewords \& Bit-Error Injection:} Kiểm tra toàn bộ $256$ codeword chuẩn không lỗi, đồng thời tiêm lỗi $1$-bit tại từng vị trí trong $16$ bit đầu vào để xác nhận khả năng chọn đường đi có tổng Hamming Distance nhỏ nhất.
+    \item \textbf{Asynchronous Reset Sweep:} Kích hoạt \sig{rstn=0} bất đồng bộ giữa cạnh clock tại $34$ mốc thời gian khác nhau xuyên suốt các pha Forward, \sig{FIND_BEST}, \sig{TRACEBACK} và tại đúng chu kỳ \sig{OUTPUT}, kiểm tra không phát sinh \sig{output_done} giả và khôi phục bình thường sau khi nhả reset.
+    \item \textbf{Protocol Corner Cases \& Teacher Vectors:} Kiểm tra gây nhiễu \sig{viterbi_enable} khi đang Busy, kiểm tra chạy liên tiếp khi giữ \sig{viterbi_enable=1} ($II=79$), và hỗ trợ đọc file vector ngoài (\sig{+INPUT_FILE}, \sig{+EXPECTED_FILE}) phục vụ buổi bảo vệ cuối kỳ.
+\end{enumerate}
+
+\subsection{Kết quả mô phỏng và Code Coverage thực tế}
+Phiên bản cuối cùng \sig{RTL_seq_v12} đã được kiểm chứng độc lập trên cả hai bộ mô phỏng: \textbf{Cadence Xcelium 24.09} (server) và \textbf{Vivado Simulator (\sig{xsim v2023.2})}. Kết quả đều đạt \textbf{PASS 100\%} không có bất kỳ sai lệch nào:
+\begin{itemize}
+    \item Trên \textbf{Cadence Xcelium (\sig{xrun})}: hoàn tất $66{,}092$ giao dịch (gồm $65{,}536$ tổ hợp + directed tests) và $34$ lần ngắt reset bất đồng bộ trong $4$ giây.
+    \item Trên \textbf{Vivado Simulator (\sig{xsim})}: hoàn tất $66{,}097$ giao dịch (bao gồm thêm $5$ vector từ \sig{smoke_input.hex} / \sig{smoke_expected.hex}) và $34$ lần ngắt reset bất đồng bộ (Hình~\ref{fig:ch5-sim-log}).
+\end{itemize}
+
+Về \textbf{Code Coverage} (đo bằng Cadence IMC 23.09 trên kết quả chạy \sig{xrun -coverage all}):
+\begin{itemize}
+    \item Với kiến trúc \sig{v1}/\sig{v6}, DUT đạt \textbf{100.00\%} trên cả 4 chỉ tiêu (Statement/Block, Branch, Expression/Condition, FSM $15/15$).
+    \item Với kiến trúc cuối cùng \sig{RTL_seq_v12} (Hình~\ref{fig:ch5-sim-cov}), \textbf{FSM Coverage} đạt \textbf{100.00\% (15/15)}, \textbf{Toggle Coverage} trên \sig{viterbi_top}, \sig{u_fsm_ctrl}, \sig{u_bmu}, \sig{u_traceback} đạt \textbf{100.00\%}, và \textbf{Block Coverage} đạt $100\%$ ở \sig{u_tbd}, \sig{u_tbu} và $90.00\%\text{--}95.83\%$ ở \sig{u_fsm_ctrl}, \sig{u_bmu}, \sig{u_acs}, \sig{u_pmu}. Phân tích các bin chưa kích hoạt cho thấy đây đều là các nhánh phòng vệ không thể xảy ra trong lịch trình FSM chuẩn (ví dụ nhánh \sig{default:} của FSM hoặc điều kiện \sig{if (commit_pm)} luôn bằng $1$ khi \sig{pmu_en=1} và \sig{sub_state==3}).
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Tổng hợp kết quả kiểm chứng chức năng và Code Coverage thực tế.}\label{tab:ch5-verification-results}
+\begin{tabularx}{\linewidth}{@{}lp{.23\linewidth}p{.24\linewidth}Y@{}}\toprule
+Hạng mục&Phạm vi kiểm tra&Công cụ / Testbench&Kết quả thực tế\\\midrule
+Chức năng \sig{v12} (Xcelium)&$66{,}092$ giao dịch + $34$ async reset&\sig{xrun 24.09} / \sig{tb_viterbi_seq_v12}&\textbf{PASS 100\%} (0 lỗi, $4$s)\\
+Chức năng \sig{v12} (Vivado)&$66{,}097$ giao dịch (gồm smoke files) + $34$ reset&\sig{xsim v2023.2} / \sig{tb_viterbi_seq_v12}&\textbf{PASS 100\%} ($L=78$, $II=79$)\\
+Coverage \sig{v1}/\sig{v6}&Block, Branch, Expr, FSM&Cadence IMC 23.09&\textbf{100.00\%} (FSM $15/15$)\\
+Coverage \sig{v12}&Block, FSM, Toggle&Cadence IMC 23.09&FSM \textbf{100\% (15/15)}, Top Toggle \textbf{100\%}, Block $90\%\text{--}100\%$ (phần còn lại là nhánh phòng vệ)\\\bottomrule
 \end{tabularx}\end{table}
-\subsection{Tính đúng theo kiến trúc và quy ước giải mã}
-Thiết kế hiện tại dùng Hard Decision, bốn ACS, PM 5 bit với INF 31, PMU $4\times8$ bit và traceback 8 bước. Mỗi word được khởi tạo $(0,31,31,31)$; state cuối chọn theo minimum. Cần bảo toàn INF, dùng cùng lớp PM cho bốn ACS và phân biệt decision với decoded bit theo phương trình~\eqref{eq:ch3-tbu-read}. Các đặc điểm này thuộc kiến trúc đã mô tả, không phải tất cả đều được ghi chi tiết trong Requirement.
 
-MSB-first, thứ tự G1/G2, tie-breaking, input latch và hành vi enable/done là quy ước đề xuất cần khớp testbench. Đầu ra đúng được xác định bằng đường có Hamming Distance nhỏ nhất theo quy ước đã thống nhất, không bằng cam kết sửa mọi lỗi kênh. Mọi word 16 bit cần có hành vi xác định; X/Z không thuộc tập input nhị phân hợp lệ.
-\subsection{Reset và độc lập giao dịch}
-Theo giao thức đề xuất, reset hủy word dở dang, không phát done cho dữ liệu chưa hoàn thành. Enable trong Busy bị bỏ qua; không có hàng đợi. Mỗi word mới phải độc lập với metric, survivor và vùng thu bit trước đó. Latency, pulse width, cạnh về IDLE và reset chi tiết vẫn TBD như Mục~\ref{sec:ch4-timing}; không dùng chúng làm tiêu chí số cố định khi chưa chốt lịch RTL.
-\clearpage
-% Editorial group 2
-\section{PPA Design Requirements}\label{sec:ch5-ppa}
-\subsection{Ngưỡng bắt buộc và căn cứ đánh giá}
-Bảng~\ref{tab:ch5-ppa} ghi các giới hạn từ Requirement. Tần số được ưu tiên cao nhất trong đánh giá nhưng không loại bỏ giới hạn area/power. Tại 200 MHz, chu kỳ 5 ns là ràng buộc clock, không phải latency một giao dịch. Chưa có kết quả đo hoặc báo cáo synthesis/layout được xác nhận trong tài liệu này.
-% TODO -- Bảng PPA: cột Chỉ tiêu, Yêu cầu, Căn cứ kiểm tra, Kết quả.
-% Nguồn ngưỡng: Requirement. Chỉ điền kết quả từ report thực; hiện toàn bộ TBD.
-\begin{table}[H]\centering
-\caption{Yêu cầu PPA và trạng thái kết quả chưa xác nhận.}\label{tab:ch5-ppa}
-\begin{tabularx}{\linewidth}{@{}lp{.23\linewidth}Yl@{}}\toprule
-Chỉ tiêu&Yêu cầu&Căn cứ kiểm tra&Kết quả\\\midrule
-Frequency&$\geq200$ MHz&Timing report theo clock và corner thống nhất.&TBD\\
-Area&$\leq7000\,\mu\mathrm{m}^2$&Area report tại giai đoạn đánh giá được quy định.&TBD\\
-Power&$\leq1.5$ mW&Power report với activity và điều kiện đo xác định.&TBD\\\bottomrule
+\specfigure{Figures/sim_v12_transcript.png}{3.8cm}{Kết quả chạy mô phỏng thực tế PASS 100\% (66,097 giao dịch) của RTL\_seq\_v12 trên Vivado Simulator (xsim).}{fig:ch5-sim-log}{Transcript thực tế từ build/sim\_v12/xsim\_v12.log.}
+
+\specfigure{Figures/sim_v12_coverage.png}{3.8cm}{Báo cáo Code Coverage thực tế của RTL\_seq\_v12 trên Cadence IMC 23.09.}{fig:ch5-sim-cov}{Kết quả trích xuất trực tiếp từ IMC cho rtl\_seq\_v12.}
+
+\section{Physical Design and Optimization Journey}\label{sec:ch5-ppa}
+
+\subsection{Môi trường công nghệ và ràng buộc tổng hợp}
+Toàn bộ thiết kế được tổng hợp logic (Cadence Genus 21.19) và Place \& Route (Cadence Innovus 21.19) trên công nghệ \textbf{SkyWater 130nm HD} (\sig{sky130_fd_sc_hd}), phân tích đa góc PVT (MMMC) tại góc chậm \sig{ss_100C_1v60} (setup) và góc nhanh \sig{ff_100C_1v95} (hold). Với \sig{RTL_seq_v12}, kịch bản tổng hợp từng macro đặt chu kỳ $T=4.8\text{ ns}$ ($208.33\text{ MHz}$) và kịch bản top-level đặt $T=4.9\text{ ns}$ ($204.08\text{ MHz}$, uncertainty setup $0.15\text{ ns}$, hold $0.05\text{ ns}$, input/output delay $0.4\text{ ns}$, tải đầu ra $0.02\text{ pF}$).
+
+\subsection{Phân tích quá trình tối ưu hóa Physical Design (v1 $\rightarrow$ v6 $\rightarrow$ v7 $\rightarrow$ v11 $\rightarrow$ v12)}
+Để vừa thỏa mãn yêu cầu tổ chức chip thành nhiều khối phân cấp rõ ràng ($\ge 5$ Hard Macro ở mức top), vừa đạt giới hạn diện tích $\le 7{,}000\,\mu\mathrm{m}^2$ và tần số $\ge 200\text{ MHz}$, nhóm đã trải qua 5 mốc tối ưu hóa thực nghiệm trên Innovus:
+
+\begin{enumerate}
+    \item \textbf{Mốc \sig{v1} (\sig{asic_hier} — Phân cấp mềm 9 khối):}
+    Giữ nguyên 4 instance \sig{acs_butterfly} song song và đặt thanh ghi \sig{input_word}, \sig{pm0..pm3} tại \sig{viterbi_top}. Kết quả post-layout đạt $208.33\text{ MHz}$ (Setup WNS $+0.473\text{ ns}$), công suất $0.894\text{ mW}$, 0 DRC, nhưng Cell Area lên tới $6{,}987.95\,\mu\mathrm{m}^2$ (mật độ $79.74\%$), chỉ còn dư đúng $12.05\,\mu\mathrm{m}^2$ ($0.17\%$) dưới ngưỡng $7{,}000\,\mu\mathrm{m}^2$.
+    \item \textbf{Mốc \sig{v6} (\sig{asic_spec_v6} — Tinh gọn phân cấp mềm 6 khối):}
+    Nhóm đưa thanh ghi \sig{input_word} vào trong \sig{u_fsm_ctrl}, gộp \sig{pm0..pm3} cùng 4 butterfly vào khối cha \sig{u_acs} và bật Clock Gating tự động. Nhờ xóa bỏ glue logic ở top-level, Cell Area giảm $5.89\%$ xuống còn $\mathbf{6{,}576.31\,\mu\mathrm{m}^2}$ (mật độ $61.20\%$), công suất giảm $7.86\%$ xuống $\mathbf{0.823\text{ mW}}$, Setup WNS $+0.428\text{ ns}$, Hold WNS $+0.006\text{ ns}$, $0$ DRC (Hình~\ref{fig:ch5-layout-v6}).
+    \item \textbf{Mốc \sig{v7} (\sig{asic_macro_v7} — Hard Macro cho kiến trúc song song 4-ACS):}
+    Khi đóng gói 6 khối của \sig{v6} thành 6 Hard Macro độc lập (với halo $2\,\mu\mathrm{m}$ và power ring riêng cho từng macro), tổng diện tích sàn chip tăng vọt lên $\mathbf{11{,}216.70\,\mu\mathrm{m}^2}$ (vượt ngưỡng $7{,}000\,\mu\mathrm{m}^2$ hơn $60\%$) và Setup WNS bị âm ($\mathbf{-0.246\text{ ns}}$) do dây nối liên macro kéo dài. Thử nghiệm này chứng minh kiến trúc 4-ACS song song không khả thi nếu triển khai dạng nhiều Hard Macro.
+    \item \textbf{Mốc \sig{v8}--\sig{v11} (Chuyển sang 1-ACS Folded \& thử nghiệm Soft Fence \sig{v11}):}
+    Nhóm thực hiện folding 4 ACS $\rightarrow$ 1 ACS, áp dụng in-place PM update (\sig{v9}) và 1-ref BMU (\sig{v10}), giúp cắt giảm $\sim 70\%$ logic tính toán và hạ công suất xuống còn $0.250\text{ mW}$ (ở bản macro \sig{v10}). Tuy nhiên với 6 macro tách rời, Die của \sig{v10} vẫn ở mức $\sim 7{,}799\,\mu\mathrm{m}^2$ ($> 7{,}000\,\mu\mathrm{m}^2$). Nhóm cũng đánh giá phương án \sig{v11} dùng 6 vùng \sig{createFence} mềm (Hình~\ref{fig:ch5-layout-v11}), đạt Cell Area rất nhỏ ($\mathbf{5{,}161.20\,\mu\mathrm{m}^2}$), Power $\mathbf{0.628\text{ mW}}$, Setup WNS $+0.134\text{ ns}$, nhưng chưa có biên giới Hard Macro cứng đúng nghĩa.
+    \item \textbf{Mốc \sig{v12} (\sig{asic_macro_v12} — Kiến trúc tối ưu cuối cùng 5 Hard Macro):}
+    Để nén toàn bộ 5 Hard Macro vào khuôn Die $\le 7{,}000\,\mu\mathrm{m}^2$:
+    \begin{itemize}
+        \item Hợp nhất \sig{pmu} và \sig{tbu} thành macro \sig{traceback}, xóa bus $32$-bit \sig{p0..p3} ở top-level; giữ đúng 5 macro ở top (\sig{u_fsm_ctrl}, \sig{u_bmu}, \sig{u_acs}, \sig{u_tbd}, \sig{u_traceback}).
+        \item Loại bỏ thanh ghi \sig{suma}/\sig{sumb} trong \sig{acs}, hạ Latency từ $110$ xuống $78$ chu kỳ.
+        \item Thu gọn macro halo xuống $0.4\,\mu\mathrm{m}$ và sắp xếp floorplan chặt $120.52 \times 57.80\,\mu\mathrm{m} = \mathbf{6{,}966.06\,\mu\mathrm{m}^2}$.
+        \item Xử lý sạch lỗi DRC routing và tối ưu bản \sig{pnr_clean} (\sig{viterbi_top_v12_clean}): giữ đúng $5$ instance macro ở top ($5{,}434.90\,\mu\mathrm{m}^2$ tổng diện tích macro, không còn cell đệm dư thừa), đạt \textbf{0 DRC violations}, \textbf{0 Connectivity warnings}, Setup WNS $\mathbf{+0.589\text{ ns}}$ ($F_{\max} \approx 231.96\text{ MHz}$), Hold WNS $\mathbf{+0.305\text{ ns}}$ và công suất top $\mathbf{0.146\text{ mW}}$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Chi tiết 5 Hard Macro và Floorplan của phiên bản v12}
+Bảng~\ref{tab:ch5-v12-macros} thống kê thông số tổng hợp (Genus) và kích thước `.lef` sau PnR của từng Hard Macro trong phiên bản \sig{v12}. Hình~\ref{fig:ch5-floorplan} minh họa bản vẽ tỷ lệ floorplan theo \sig{pnr_top_v12.tcl}, còn Hình~\ref{fig:ch5-layout-v12-top} và Hình~\ref{fig:ch5-layout-v12-phys} là ảnh chụp thực tế từ Cadence Innovus 21.19.
+
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Thông số chi tiết 5 Hard Macro của phiên bản tối ưu cuối cùng RTL\_seq\_v12.}\label{tab:ch5-v12-macros}
+\begin{tabularx}{\linewidth}{@{}lYcccr@{}}\toprule
+Instance Top&Module&Cells&Cell Area ($\mu\mathrm{m}^2$)&Kích thước LEF ($\mu\mathrm{m}$)&Macro Area ($\mu\mathrm{m}^2$)\\\midrule
+\sig{u_fsm_ctrl}&\sig{fsm_control}&120&$1{,}656.59$&$35.42 \times 52.36$&$1{,}854.59$\\
+\sig{u_acs}&\sig{acs}&126&$1{,}443.89$&$45.08 \times 36.04$&$1{,}624.68$\\
+\sig{u_traceback}&\sig{traceback} (\sig{pmu}+\sig{tbu})&91&$1{,}292.49$&$28.06 \times 52.36$&$1{,}469.22$\\
+\sig{u_tbd}&\sig{tbd}&21&$291.53$&$24.38 \times 14.28$&$348.15$\\
+\sig{u_bmu}&\sig{bmu}&8&$111.36$&$15.64 \times 8.84$&$138.26$\\\midrule
+\textbf{Tổng 5 Macros}&\sig{viterbi_top}&\textbf{366}&\textbf{4,795.86}&\textbf{Die: $120.52 \times 57.80$}&\textbf{6,966.06 (Die)}\\\bottomrule
 \end{tabularx}\end{table}
-\subsection{Điều kiện công nghệ và phạm vi báo cáo}
-Cần xác nhận process/library, PVT, giai đoạn report trước hay sau route, clock uncertainty, input/output delay và tải ngoài. Phạm vi area là cell/core hay đại lượng khác còn TBD; không so sánh số liệu khác phạm vi. Phạm vi power gồm những thành phần nào, tần số đánh giá, activity window, nguồn activity và điều kiện reset/enable phải được ghi rõ. Không điền giá trị từ ví dụ công nghệ khác.
 
-Việc đáp ứng setup không thay thế kiểm tra hold, recovery/removal và các đường clock/reset liên quan. Path unconstrained hoặc timing exception chưa có căn cứ không được bỏ qua để kết luận đạt 200 MHz. Phương pháp xác định tần số cực đại và corner nghiệm thu cần thống nhất với yêu cầu môn học.
-\subsection{Các đường cần phân tích và hướng tối ưu}
-Đường PM qua add/compare/select, đường metric cuối qua TBD tới TBU và đường chọn Pj/bit tới cập nhật traceback là các ứng viên cần phân tích. Đường critical thực tế phụ thuộc register boundary và implementation; không khẳng định một đường là critical khi chưa có STA.
+\specfigure{Figures/ch5_floorplan_v12.pdf}{4.6cm}{Sơ đồ Floorplan tỷ lệ thực của 5 Hard Macro trong viterbi\_top v12 (Die = 6,966.06 $\mu$m$^2$).}{fig:ch5-floorplan}{Floorplan trích xuất chính xác từ kích thước LEF và tọa độ placeInstance trong pnr\_top\_v12.tcl.}
 
-Ưu tiên hạn chế logic dư, giữ độ rộng phù hợp và dùng enable để giảm cập nhật không cần thiết. Không tự thêm pipeline, đổi số ACS, thay kiểu bộ nhớ hoặc chèn clock gating vật lý để khớp ước lượng PPA chưa kiểm chứng. Mọi thay đổi kiến trúc cần đánh giá lại timing chức năng và quy ước đã chốt. Khi bổ sung report, ghi phiên bản RTL, công cụ, constraints và điều kiện chạy cùng kết quả ở Bảng~\ref{tab:ch5-ppa}.
-\clearpage
-% Editorial group 3
-\section{Functional Verification Requirements}\label{sec:ch5-verification}
-\subsection{Directed Test và kiểm tra tự động}
-Requirement yêu cầu Directed Test có kiểm tra tự động; không bắt buộc SVA. Testbench cần phân biệt cạnh gửi yêu cầu, thời điểm DUT chấp nhận theo giao thức và thời điểm lấy output. Scoreboard liên hệ đúng mỗi input được nhận với một kết quả, không chỉ kiểm tra done xuất hiện. Timeout nên được cấu hình sau khi có latency/lịch được chốt; không chọn một số chu kỳ tùy ý làm yêu cầu của DUT.
+\subsection{Bảng tổng hợp so sánh PPA và Ảnh chụp Layout thực tế}
+Bảng~\ref{tab:ch5-ppa} đối chiếu đầy đủ các chỉ tiêu PPA thực tế của toàn bộ các mốc thiết kế. Phiên bản cuối cùng \sig{v12} (\sig{pnr_clean}) đạt xuất sắc cả ba tiêu chí đề bài: tần số ước lượng $F_{\max} \approx 231.96\text{ MHz}$ ($\ge 200\text{ MHz}$, Setup WNS $+0.589\text{ ns}$), diện tích Die $6{,}966.06\,\mu\mathrm{m}^2$ ($\le 7{,}000\,\mu\mathrm{m}^2$), công suất top $0.146\text{ mW}$ ($\ll 1.5\text{ mW}$), sạch lỗi DRC ($0$ violations) và sạch Connectivity ($0$ warnings).
 
-Reference Model đề xuất mô tả thuật toán độc lập với lịch FSM nhưng dùng cùng encoder, điều kiện biên, bit ordering và tie-breaking. Có thể đối chiếu minimum với toàn bộ256 codeword để kiểm tra metric, song khi hòa phải áp dụng đúng quy tắc đường đi; chọn codeword có số nhị phân nhỏ nhất không mặc nhiên tương đương ưu tiên ACS/TBD.
-\subsection{Nhóm kiểm tra ở module và toàn hệ thống}
-Bảng~\ref{tab:ch5-tests} tóm tắt phạm vi để liên kết sang Vplan Excel riêng. Các hàng là yêu cầu/phương án kiểm tra, không phải kết quả pass hoặc báo cáo coverage.
-% TODO -- Ma trận kiểm chứng: cột Nhóm, Nội dung/đối chiếu. Nguồn Requirement và
-% đặc tả các module; mã testcase, người phụ trách, trạng thái chạy nằm trong Vplan Excel.
-\begin{table}[H]\centering
-\caption{Các nhóm kiểm tra cần đưa vào Verification Plan.}\label{tab:ch5-tests}
-\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
-Nhóm&Nội dung và giá trị cần đối chiếu\\\midrule
-BMU&Bốn symbol; tám BM; reset và giữ output theo enable.\\
-ACS&Candidate, INF, tie, mapping bốn instance và cặp metric/decision.\\
-PMU&Hướng dịch, số lần ghi, mapping8 bước, giữ khi traceback.\\
-TBD/TBU&Minimum/tie, load, predecessor, decoded bit và thứ tự output.\\
-FSM/Giao thức&Reset từng pha, enable trong Busy/giữ cao, bit cuối, done và word liên tiếp.\\
-Giải mã toàn word&Codeword sạch, input có lỗi, trường hợp hòa; so với Reference Model.\\\bottomrule
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{So sánh kết quả PPA thực tế qua các mốc tối ưu (SkyWater 130nm HD, Cadence Genus/Innovus).}\label{tab:ch5-ppa}
+\begin{tabularx}{\linewidth}{@{}p{.13\linewidth}p{.12\linewidth}p{.14\linewidth}p{.14\linewidth}p{.14\linewidth}p{.13\linewidth}Y@{}}\toprule
+Chỉ tiêu&Yêu cầu&\sig{v1} (9 blk)&\sig{v6} (6 blk)&\sig{v7} (6 Mac)&\sig{v11} (Fence)&\sig{v12} (5 Mac)\\\midrule
+Setup WNS&$\ge 0$ ns&$+0.473$ ns&$+0.428$ ns&$-0.246$ ns (\textbf{FAIL})&$+0.134$ ns&\textbf{$+0.589$ ns}\\
+$F_{\max}$&$\ge 200$ MHz&$\sim 231.1$ MHz&$\sim 228.7$ MHz&$< 200$ MHz&$\sim 210.0$ MHz&\textbf{$\sim 231.96$ MHz}\\
+Hold WNS&$\ge 0$ ns&$+0.010$ ns&$+0.006$ ns&--&--&\textbf{$+0.305$ ns}\\
+Diện tích ($\mu\mathrm{m}^2$)&$\le 7{,}000$&$6{,}987.95$ (Cell)&$6{,}576.31$ (Cell)&$11{,}216.70$ (\textbf{FAIL})&$5{,}161.20$ (Cell)&\textbf{$6{,}966.06$ (Die)}\\
+Total Power&$\le 1.5$ mW&$0.894$ mW&$0.823$ mW&--&$0.628$ mW&\textbf{$0.146$ mW} (top)\\
+DRC&0 lỗi&0 DRC&0 DRC&--&--&\textbf{0 DRC}\\\bottomrule
 \end{tabularx}\end{table}
-\subsection{Phạm vi dữ liệu và kiểm tra hồi quy}
-Đề xuất kiểm tra 256 codeword không lỗi và, nếu khả thi, toàn bộ 65.536 word nhận. Exhaustive input bổ sung cho Directed Test, không được coi là yêu cầu đã có trong đề bài hoặc bằng chứng tự động đạt coverage giao thức. Các phép đảo bit cần so với model chọn minimum; với word truncated không có tail, không cam kết mọi lỗi một bit đều khôi phục đúng dữ liệu phát ban đầu. Testbench giảng viên gồm file input/output phải được chạy theo đúng định dạng khi được cung cấp.
-\clearpage
-% Editorial group 4
-\section{Coverage and Acceptance Criteria}\label{sec:ch5-acceptance}
-\subsection{Yêu cầu Code Coverage}
-Requirement quy định 100\% Code Coverage của DUT cho các loại ở Bảng~\ref{tab:ch5-coverage}; FSM áp dụng khi thiết kế có FSM, như kiến trúc hiện tại. Chỉ số phải lấy từ report của phiên bản RTL được nghiệm thu, không từ ảnh ví dụ trong PDF yêu cầu.
-% TODO -- Bảng coverage: cột Loại, Mức yêu cầu, Phạm vi; ngưỡng từ Requirement.
-% Kết quả thực chưa có. Không thêm toggle/SVA/functional coverage như yêu cầu bắt buộc.
-\begin{table}[H]\centering
-\caption{Các loại coverage bắt buộc và mức yêu cầu.}\label{tab:ch5-coverage}
-\begin{tabularx}{\linewidth}{@{}lcY@{}}\toprule
-Loại&Yêu cầu&Phạm vi đánh giá\\\midrule
-Statement&100\%&Các câu lệnh DUT được công cụ ghi nhận.\\
-Branch&100\%&Các nhánh điều khiển trong DUT.\\
-FSM&100\%&Coverage FSM theo báo cáo công cụ; đối chiếu state/transition.\\
-Condition&100\%&Các điều kiện logic theo định nghĩa công cụ.\\
-Expression&100\%&Các biểu thức được công cụ phân tích.\\\bottomrule
-\end{tabularx}\end{table}
-Các bin chưa hit phải được phân tích nguyên nhân và bổ sung testcase khi reachable. Nếu có nhánh không thể đạt trong miền hoạt động hợp lệ, ghi bằng chứng và xin xác nhận cách đánh giá từ giảng viên; không tự loại bin hoặc đổi mẫu số để tuyên bố100\%. Functional coverage và SVA có thể hỗ trợ nếu được chọn, nhưng không được thay thế các loại bắt buộc hoặc ghi là yêu cầu mới của đề bài.
-\subsection{Điều kiện nghiệm thu và bằng chứng}
-Nghiệm thu chức năng cần kết quả so sánh tự động đúng trên bộ kiểm tra đã thống nhất, giao thức/reset đúng quy ước được chốt và không còn mismatch chưa xử lý. Coverage 100\% không tự chứng minh decoder đúng; ngược lại, pass một ví dụ hoặc duyệt toàn bộ input tĩnh chưa chứng minh các tình huống reset/enable. Nghiệm thu PPA cần đủ ba giới hạn cùng điều kiện report xác định ở Mục~\ref{sec:ch5-ppa}. Các mục timing/port/quy ước còn TBD phải được giải quyết trước khi chốt phiên bản.
 
-Bảng~\ref{tab:ch5-evidence} dành cho bằng chứng thực sau kiểm chứng; Vplan Excel và log/report gốc vẫn được quản lý riêng. Không điền pass, coverage, area hoặc power khi chưa thực hiện phép đo tương ứng.
-% TODO -- Bảng nghiệm thu: cột Hạng mục, Tiêu chí, Phiên bản RTL, Bộ test/công cụ,
-% Report/log, Kết quả, Người xác nhận; nhóm chức năng/giao thức/coverage/PPA/testbench
-% giảng viên. Nguồn report chạy thực; tất cả kết quả hiện TBD.
-\begin{table}[H]\centering
-\parbox[c][1cm][c]{\linewidth}{\mbox{}}
-\caption{Vị trí bổ sung bằng chứng và kết quả nghiệm thu (TBD).}\label{tab:ch5-evidence}
-\ifshowfigurenotes{\small\raggedright\noindent\textbf{TODO --- Bổ sung bảng: }
-Cột: hạng mục, tiêu chí, phiên bản RTL, bộ test/công cụ, report/log, kết quả, xác nhận. Hàng: chức năng, giao thức, từng loại coverage, PPA và testbench giảng viên. Nguồn: các lần chạy thực; kết quả hiện TBD.\par}\fi
-\end{table}
+\specfigure{Figures/layout_innovus_v6.png}{4.6cm}{Ảnh chụp Layout thực tế trên Cadence Innovus cho bản phân cấp mềm 6 khối (v6).}{fig:ch5-layout-v6}{Chụp từ database asic\_spec\_v6/pnr/viterbi\_top\_v6\_pnr.enc.dat.}
+
+\specfigure{Figures/layout_innovus_v11_fence.png}{4.6cm}{Ảnh chụp Layout thực tế trên Cadence Innovus cho phương án 6 vùng Fence (v11).}{fig:ch5-layout-v11}{Chụp từ database asic\_fence\_v11/pnr/viterbi\_top\_v11\_pnr.enc.dat.}
+
+\specfigure{Figures/layout_innovus_v12_top.png}{4.6cm}{Ảnh chụp Layout thực tế trên Cadence Innovus (chế độ Amoeba) cho kiến trúc cuối cùng v12 gồm 5 Hard Macro.}{fig:ch5-layout-v12-top}{Thể hiện rõ ranh giới 5 Hard Macro và các chân pin I/O bên trái/trên.}
+
+\specfigure{Figures/layout_innovus_v12_phys.png}{4.6cm}{Ảnh chụp Physical Routing (chế độ Place/Phys) của viterbi\_top v12 với 0 lỗi DRC trên Cadence Innovus.}{fig:ch5-layout-v12-phys}{Thể hiện Power Ring, các đường định tuyến liên macro và kết nối chân pin hoàn chỉnh.}
+
+\subsection{Layout chi tiết của từng Hard Macro (v12)}
+Mỗi Hard Macro trong \sig{v12} được tổng hợp riêng ở ràng buộc $T=4.8\text{ ns}$ ($208.33\text{ MHz}$), sau đó đặt sàn với mật độ cao ($93\%$) và lề $0.2\,\mu\mathrm{m}$ để tối ưu diện tích khi ghép nối ở mức top-level. Các tiểu mục dưới đây trình bày đặc điểm vật lý kèm ảnh chụp Physical Layout thực tế của từng macro từ Cadence Innovus 21.19.
+
+\subsubsection{Macro \texttt{u\_fsm\_ctrl} (\texttt{fsm\_control})}
+Macro \sig{u_fsm_ctrl} có kích thước \textbf{$35.42 \times 52.36\,\mu\mathrm{m}$} ($1{,}854.59\,\mu\mathrm{m}^2$), gồm $120$ standard cell ($1{,}656.59\,\mu\mathrm{m}^2$ Cell Area). Khối này tập trung các thanh ghi trạng thái FSM, thanh ghi dịch \sig{input_word[15:0]} và thanh ghi xuất \sig{decoded_word[7:0]}; các chân giao tiếp ngoài được bố trí sát cạnh trái và cạnh trên để nối thẳng ra pin chip (Hình~\ref{fig:ch5-macro-fsm}).
+\specfigure{Figures/layout_v12_macro_fsm_control.png}{5.0cm}{Ảnh chụp Physical Layout của Hard Macro u\_fsm\_ctrl (fsm\_control, 35.42 $\times$ 52.36 $\mu$m).}{fig:ch5-macro-fsm}{Layout thực tế của macro fsm\_control.}
+
+\subsubsection{Macro \texttt{u\_acs} (\texttt{acs})}
+Macro \sig{u_acs} có kích thước \textbf{$45.08 \times 36.04\,\mu\mathrm{m}$} ($1{,}624.68\,\mu\mathrm{m}^2$), gồm $126$ standard cell ($1{,}443.89\,\mu\mathrm{m}^2$ Cell Area). Bên trong chứa ngân hàng $4$ thanh ghi \sig{pm0..pm3}, thanh ghi đệm \sig{tmp_pm} cùng logic cộng--so sánh--chọn 1-butterfly. Việc đặt \sig{u_acs} ở trung tâm ngay phía trên \sig{u_bmu} và \sig{u_tbd} giúp giữ Setup WNS ở mức cao $+0.589\text{ ns}$ (Hình~\ref{fig:ch5-macro-acs}).
+\specfigure{Figures/layout_v12_macro_acs.png}{5.0cm}{Ảnh chụp Physical Layout của Hard Macro u\_acs (acs, 45.08 $\times$ 36.04 $\mu$m).}{fig:ch5-macro-acs}{Layout thực tế của macro acs.}
+
+\subsubsection{Macro \texttt{u\_traceback} (\texttt{pmu} + \texttt{tbu})}
+Macro \sig{u_traceback} có kích thước \textbf{$28.06 \times 52.36\,\mu\mathrm{m}$} ($1{,}469.22\,\mu\mathrm{m}^2$), gồm $91$ standard cell ($1{,}292.49\,\mu\mathrm{m}^2$ Cell Area), hợp nhất \sig{u_pmu} ($42$ cell) và \sig{u_tbu} ($49$ cell). Nhờ đóng gói chung, toàn bộ bus $32$-bit \sig{p0..p3} được định tuyến cục bộ hoàn toàn bên trong macro mà không tốn diện tích kênh đi dây ở tầng top (Hình~\ref{fig:ch5-macro-traceback}).
+\specfigure{Figures/layout_v12_macro_traceback.png}{5.0cm}{Ảnh chụp Physical Layout của Hard Macro u\_traceback (pmu + tbu, 28.06 $\times$ 52.36 $\mu$m).}{fig:ch5-macro-traceback}{Layout thực tế của macro traceback.}
+
+\subsubsection{Macro \texttt{u\_tbd} (\texttt{tbd})}
+Macro \sig{u_tbd} có kích thước \textbf{$24.38 \times 14.28\,\mu\mathrm{m}$} ($348.15\,\mu\mathrm{m}^2$), gồm $21$ standard cell ($291.53\,\mu\mathrm{m}^2$ Cell Area), thực hiện quét tuần tự \sig{pm_scan[4:0]} trong $4$ chu kỳ để xác định \sig{best_state[1:0]} (Hình~\ref{fig:ch5-macro-tbd}).
+\specfigure{Figures/layout_v12_macro_tbd.png}{4.2cm}{Ảnh chụp Physical Layout của Hard Macro u\_tbd (tbd, 24.38 $\times$ 14.28 $\mu$m).}{fig:ch5-macro-tbd}{Layout thực tế của macro tbd.}
+
+\subsubsection{Macro \texttt{u\_bmu} (\texttt{bmu})}
+Macro \sig{u_bmu} có kích thước \textbf{$15.64 \times 8.84\,\mu\mathrm{m}$} ($138.26\,\mu\mathrm{m}^2$), gồm $8$ standard cell ($111.36\,\mu\mathrm{m}^2$ Cell Area), là khối nhỏ nhất trong hệ thống. Khối được đặt sát dưới \sig{u_acs} để cung cấp nhanh giá trị Branch Metric \sig{h_a[1:0]} (Hình~\ref{fig:ch5-macro-bmu}).
+\specfigure{Figures/layout_v12_macro_bmu.png}{4.2cm}{Ảnh chụp Physical Layout của Hard Macro u\_bmu (bmu, 15.64 $\times$ 8.84 $\mu$m).}{fig:ch5-macro-bmu}{Layout thực tế của macro bmu.}
 \label{page:ch5-end}

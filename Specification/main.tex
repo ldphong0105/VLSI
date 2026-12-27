@@ -4,40 +4,62 @@
 \IfFontExistsTF{Liberation Serif}
   {\setmainfont{Liberation Serif}}
   {\setmainfont{Times New Roman}}
+\IfFontExistsTF{Liberation Sans}
+  {\setsansfont{Liberation Sans}[Scale=0.92]}
+  {}
+\IfFontExistsTF{Liberation Mono}
+  {\setmonofont{Liberation Mono}[Scale=0.84]}
+  {}
 \usepackage[vietnamese]{babel}
-\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[left=2.8cm,right=2.0cm,top=2.4cm,bottom=2.4cm]{geometry}
 \usepackage{tikz}
 \usetikzlibrary{calc}
 \usepackage{float}
-\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,array,graphicx,setspace,caption,fancyhdr,hyperref}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,array,graphicx,setspace,caption,fancyhdr,xcolor,hyperref}
 \hypersetup{hidelinks}
 \setstretch{1.15}
-\setlength{\parindent}{1.2cm}
+\setlength{\parindent}{1.0cm}
 \setlength{\parskip}{3pt}
+\emergencystretch=3em
+\tolerance=1500
+\hbadness=2000
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
 \renewcommand{\chaptername}{Chương}
+\captionsetup{font=small,labelfont=bf,margin=6pt,skip=6pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
 \pagestyle{fancy}
-\fancyhf{}\lhead{Viterbi Decoder}\rhead{Design Specification}\cfoot{\thepage}
+\fancyhf{}
+\lhead{\small\textcolor{gray!75!black}{Thiết kế VLSI --- Nhóm 06}}
+\rhead{\small\textcolor{gray!75!black}{Viterbi Decoder (RTL\_seq\_v12)}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{15pt}
 \newcommand{\sig}[1]{\texttt{\detokenize{#1}}}
 % Draft switch: use \showfigurenotesfalse to hide all drawing instructions.
 \newif\ifshowfigurenotes
-\showfigurenotestrue
+\showfigurenotesfalse
 % #1 file, #2 reserved height, #3 caption, #4 unique label, #5 drawing brief.
 \newcommand{\specfigure}[5]{%
-  \begin{figure}[H]
-  \centering
   \IfFileExists{#1}{%
-    \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}%
-  }{\parbox[c][#2][c]{\linewidth}{\mbox{}}}%
-  \caption{#3}\label{#4}
-  \ifshowfigurenotes
-    \par\smallskip
-    {\small\raggedright\noindent\textbf{TODO --- Bổ sung hình: }
-    \texttt{\detokenize{#1}}. #5\par}
-  \fi
-  \end{figure}%
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{#1}%
+    \caption{#3}\label{#4}
+    \ifshowfigurenotes
+      \par\smallskip
+      {\small\raggedright\noindent\textbf{TODO --- Bổ sung hình: }
+      \texttt{\detokenize{#1}}. #5\par}
+    \fi
+    \end{figure}%
+  }{%
+    \begin{figure}[H]
+    \centering
+    \parbox[c][#2][c]{0.9\linewidth}{\centering\small\color{gray} [Vị trí bổ sung hình: \texttt{\detokenize{#1}}]}
+    \caption{#3}\label{#4}
+    \end{figure}%
+  }%
 }
 % Compatibility for any older two-argument calls; Chapter 1 uses specfigure.
 \newcommand{\placeholder}[2]{%

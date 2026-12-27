@@ -2,31 +2,33 @@
 \addcontentsline{toc}{chapter}{Document Information}
 \section*{Revision History -- Lịch sử cập nhật}
 \begin{tabularx}{\linewidth}{lllY}\toprule Version&Date&Author&Description\\\midrule
-0.1&&&Khởi tạo tài liệu đặc tả thiết kế\\
-0.2&&&Bổ sung kiến trúc và mô tả các khối chức năng\\
-1.0&&&Phiên bản dự kiến hoàn thiện\\\bottomrule\end{tabularx}
+0.1&14/12/2026&Nhóm 06&Khởi tạo tài liệu đặc tả thiết kế giữa kỳ (kiến trúc 4-ACS song song)\\
+1.0&17/12/2026&Nhóm 06&Hoàn thiện đặc tả RTL v1--v6, mô phỏng QuestaSim và layout 6 khối\\
+2.0&27/12/2026&Nhóm 06&Báo cáo cuối kỳ: cập nhật kiến trúc tối ưu \sig{RTL_seq_v12} (1-ACS folded, 5 Hard Macro), bổ sung lộ trình tối ưu hóa PPA và kết quả kiểm chứng thực tế trên \sig{xsim}\\\bottomrule\end{tabularx}
 \section*{Document Purpose -- Mục đích tài liệu}
-Tài liệu mô tả đặc tả thiết kế chi tiết bộ giải mã Viterbi sử dụng phương pháp Hard Decision, triển khai dưới dạng phần cứng số ở mức RTL (Register Transfer Level). Nội dung bao gồm yêu cầu chức năng, thông số kỹ thuật, giao diện vào/ra, kiến trúc, nguyên lý hoạt động, cơ chế điều khiển và timing. Tài liệu là cơ sở thống nhất giữa các giai đoạn thiết kế RTL, xây dựng testbench, kiểm chứng, tổng hợp logic và tối ưu PPA.
+Tài liệu này là báo cáo cuối kỳ môn Thiết kế VLSI, trình bày đặc tả thiết kế phần cứng mức RTL (Register Transfer Level), lộ trình tối ưu hóa kiến trúc, kiểm chứng chức năng và thiết kế vật lý (Physical Design) cho bộ giải mã Viterbi Hard Decision. Nội dung bao gồm từ yêu cầu hệ thống, giải thuật Viterbi, quá trình chuyển đổi kiến trúc từ 4-ACS song song sang 1-ACS Time-Multiplexed (Folded) với 5 Hard Macro (\sig{RTL_seq_v12}), mô tả chi tiết từng module, phân tích timing 78 chu kỳ cho đến kết quả kiểm chứng và tối ưu PPA trên công nghệ SkyWater 130nm HD.
 \section*{Document Scope -- Phạm vi tài liệu}
-Thiết kế giải mã mã chập với $K=3$, $R=1/2$, $G_1=111$, $G_2=101$, nhận một khối mã hóa 16 bit và trả về 8 bit thông tin. Phạm vi gồm giao diện top-level, Branch Metric, Path Metric, lưu trữ Survivor Path, lựa chọn trạng thái cuối, Traceback, FSM, clock, reset và giao thức dữ liệu. Mã RTL, testbench, Verification Plan chi tiết và kết quả layout được quản lý riêng.
+Thiết kế giải mã mã chập (Convolutional Code) với $K=3$, $R=1/2$, đa thức sinh $G_1=111$, $G_2=101$, nhận input word 16 bit và trả về 8 bit thông tin gốc. Phạm vi báo cáo gồm giao diện top-level (\sig{viterbi_top}), các khối chức năng (\sig{fsm_control}, \sig{bmu}, \sig{acs}, \sig{tbd}, \sig{traceback} gồm \sig{pmu} và \sig{tbu}), cơ chế clock/reset, lịch timing từng chu kỳ, kiểm chứng chức năng bằng testbench tự động và đánh giá PPA qua các phiên bản tối ưu \sig{v1} $\rightarrow$ \sig{v6} $\rightarrow$ \sig{v7} $\rightarrow$ \sig{v12}.
 \section*{Abbreviations and Terminology}
-\begin{longtable}{p{.13\linewidth}p{.38\linewidth}p{.39\linewidth}}
+\begin{longtable}{p{.15\linewidth}p{.36\linewidth}p{.39\linewidth}}
 \toprule Abbreviation&Full name&Description\\\midrule\endhead
-RTL&Register Transfer Level&Mức truyền thanh ghi\\
+RTL&Register Transfer Level&Mô tả phần cứng mức truyền thanh ghi\\
 DUT&Design Under Test&Thiết kế cần kiểm chứng\\
-BM&Branch Metric&Metric của nhánh\\
-PM&Path Metric&Metric tích lũy\\
+BM&Branch Metric&Metric khoảng cách của một nhánh Trellis\\
+PM&Path Metric&Metric tích lũy dọc theo một đường đi\\
 BMU&Branch Metric Unit&Khối tính Branch Metric\\
-ACS&Add Compare Select&Khối cộng, so sánh, lựa chọn\\
-PMU&Path Memory Unit&Khối lưu quyết định survivor\\
-TBD&Best State Determination&Khối xác định trạng thái cuối\\
-TBU&Traceback Unit&Khối truy vết ngược\\
-FSM&Finite State Machine&Máy trạng thái hữu hạn\\
-HD&Hamming Distance&Khoảng cách Hamming\\
-MSB&Most Significant Bit&Bit trọng số lớn nhất\\
-LSB&Least Significant Bit&Bit trọng số nhỏ nhất\\
-MUX&Multiplexer&Bộ đa hợp\\
-PPA&Power, Performance and Area&Công suất, hiệu năng, diện tích\\
-FEC&Forward Error Correction&Sửa lỗi tiến\\
-INF&Infinity Metric&Metric đường đi không hợp lệ\\\bottomrule
+ACS&Add Compare Select&Khối cộng, so sánh và chọn survivor\\
+PMU&Path Memory Unit&Khối lưu trữ lịch sử quyết định survivor\\
+TBD&Best State Determination&Khối tìm trạng thái cuối có metric nhỏ nhất\\
+TBU&Traceback Unit&Khối truy vết ngược khôi phục dữ liệu\\
+FSM&Finite State Machine&Máy trạng thái hữu hạn điều khiển hệ thống\\
+HD&Hamming Distance&Khoảng cách Hamming giữa hai chuỗi nhị phân\\
+MSB / LSB&Most / Least Significant Bit&Bit trọng số lớn nhất / nhỏ nhất\\
+II&Initiation Interval&Khoảng cách chu kỳ tối thiểu giữa hai giao dịch\\
+PPA&Power, Performance and Area&Công suất, hiệu năng (tần số) và diện tích\\
+WNS / TNS&Worst / Total Negative Slack&Độ dư timing xấu nhất / tổng độ trễ âm\\
+CG&Clock Gating&Kỹ thuật ngắt xung clock để giảm công suất động\\
+DRC&Design Rule Check&Kiểm tra quy tắc thiết kế vật lý\\
+PDK&Process Design Kit&Bộ thư viện công nghệ chế tạo bán dẫn\\
+INF&Infinity Metric&Giá trị đại diện đường đi không hợp lệ ($31$)\\\bottomrule
 \end{longtable}

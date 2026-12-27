@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="diag1" name="Page-1">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="&lt;b&gt;Architectural Evolution &amp;amp; PPA Optimization Roadmap (v1 → v6 → v7 → v8..v10 → v11 → v12)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=0;fontColor=#222222;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="20" y="15" width="760" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="&lt;b&gt;v1 (asic_hier)&lt;/b&gt;&lt;br&gt;4-ACS Parallel&lt;br&gt;9 soft blocks + top glue&lt;br&gt;Latency = 34 cyc&lt;br&gt;&lt;br&gt;Area: 6,987.95 µm²&lt;br&gt;Power: 0.894 mW&lt;br&gt;WNS: +0.473 ns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAECEE;strokeColor=#566573;strokeWidth=1.5;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="20" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="&lt;b&gt;v6 (asic_spec_v6)&lt;/b&gt;&lt;br&gt;4-ACS Parallel&lt;br&gt;6 soft blocks, CG on&lt;br&gt;No top glue&lt;br&gt;&lt;br&gt;Area: 6,576.31 µm²&lt;br&gt;Power: 0.823 mW&lt;br&gt;WNS: +0.428 ns, 0 DRC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="215" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2C3E50;strokeWidth=1.6;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="&lt;b&gt;v7 (asic_macro_v7)&lt;/b&gt;&lt;br&gt;4-ACS Parallel&lt;br&gt;6 Hard Macros&lt;br&gt;2 µm halo + rings&lt;br&gt;&lt;br&gt;Area: 11,216.70 µm²&lt;br&gt;&lt;b&gt;FAIL (&amp;gt;7000 µm²)&lt;/b&gt;&lt;br&gt;WNS: -0.246 ns (FAIL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="410" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2C3E50;strokeWidth=1.6;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="&lt;b&gt;v8 → v10 (Folded)&lt;/b&gt;&lt;br&gt;1-ACS Time-Multiplexed&lt;br&gt;v9: scan 0→2→1→3&lt;br&gt;v10: 1-ref BMU&lt;br&gt;&lt;br&gt;6 Hard Macros&lt;br&gt;Die ~7,799 µm² (FAIL)&lt;br&gt;Power: 0.250 mW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="605" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2C3E50;strokeWidth=1.6;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="6" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="&lt;b&gt;v11 (asic_fence)&lt;/b&gt;&lt;br&gt;1-ACS Folded&lt;br&gt;6 Soft Fence regions&lt;br&gt;Latency = 110 cyc&lt;br&gt;&lt;br&gt;Cell: 5,161.20 µm²&lt;br&gt;Power: 0.628 mW&lt;br&gt;WNS: +0.134 ns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAEF;strokeColor=#8E44AD;strokeWidth=1.5;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="800" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2C3E50;strokeWidth=1.6;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="8" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="&lt;b&gt;v12 (Final Macro)&lt;/b&gt;&lt;br&gt;1-ACS + 5 Macros&lt;br&gt;Merge PMU+TBU&lt;br&gt;Drop suma/sumb regs&lt;br&gt;Latency = 78, II = 79&lt;br&gt;&lt;br&gt;&lt;b&gt;Die: 6,966.06 µm²&lt;/b&gt;&lt;br&gt;&lt;b&gt;WNS: +0.698 ns, 0 DRC&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#2E86C1;strokeWidth=2.2;fontSize=9.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;dashed=0;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="995" y="60" width="170" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2C3E50;strokeWidth=1.6;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;fontSize=10;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="10" target="12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

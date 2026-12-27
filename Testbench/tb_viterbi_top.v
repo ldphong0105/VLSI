@@ -165,7 +165,7 @@ module tb_viterbi_top;
                 if ((i%8192)==8191) $display("Exhaustive progress %0d/65536",i+1);
             end
         end
-        // Optional teacher vectors: plain hexadecimal word per line in both files.
+        // Optional teacher vectors: hex per line by default, or binary with +BIN_FILES.
         rc=$value$plusargs("INPUT_FILE=%s",input_filename);
         if (rc) begin
             if (!$value$plusargs("EXPECTED_FILE=%s",expected_filename)) fail("missing EXPECTED_FILE");
@@ -173,14 +173,20 @@ module tb_viterbi_top;
             if (!fi || !fo) fail("cannot open vector files");
             count=0;
             while (!$feof(fi)) begin
-                rc=$fscanf(fi,"%h",file_input);
+                if ($test$plusargs("BIN_FILES")) rc=$fscanf(fi,"%b",file_input);
+                else rc=$fscanf(fi,"%h",file_input);
                 if (rc==1) begin
-                    if ($fscanf(fo,"%h",file_output)!=1) fail("expected vector missing");
+                    if ($test$plusargs("BIN_FILES")) begin
+                        if ($fscanf(fo,"%b",file_output)!=1) fail("expected binary vector missing");
+                    end else begin
+                        if ($fscanf(fo,"%h",file_output)!=1) fail("expected vector missing");
+                    end
                     if (reference_decode(file_input)!==file_output) fail("vector conventions differ from spec");
                     decode_and_check(file_input,1'b0); count=count+1;
                 end else if (!$feof(fi)) fail("invalid input vector format");
             end
-            rc=$fscanf(fo,"%h",file_output);
+            if ($test$plusargs("BIN_FILES")) rc=$fscanf(fo,"%b",file_output);
+            else rc=$fscanf(fo,"%h",file_output);
             if (rc==1) fail("extra expected vectors");
             if (rc==0) fail("invalid expected vector format");
             if (count==0) fail("empty vector files");

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 module tb_viterbi_units;
-    reg clk=0,rstn=0,bmu_en=0,acs_en=0,pmu_en=0,load=0,tbu_en=0;
+    reg clk=0,rstn=0,bmu_en=0,acs_en=0,pmu_en=0,load=0,tbu_en=0,tx_init=0,acs_pm_en=0;
     reg [1:0] symbol=0,bma=0,bmb=0,best=0;
     reg [4:0] pa=0,pb=0,s0=0,s1=0,s2=0,s3=0;
     reg [3:0] decisions=0;
@@ -16,8 +16,9 @@ module tb_viterbi_units;
     reg [1:0] old_state;
     bmu u_bmu(.clk(clk),.rstn(rstn),.bmu_en(bmu_en),.in_data(symbol),
         .h1(h1),.h2(h2),.h3(h3),.h4(h4),.h5(h5),.h6(h6),.h7(h7),.h8(h8));
-    acs u_acs(.clk(clk),.rstn(rstn),.acs_en(acs_en),.sum_h_ina(pa),.sum_h_inb(pb),
-        .h_a(bma),.h_b(bmb),.sum_h_out(result),.sur_h_out(decision));
+    acs_butterfly #(.INIT_PM(5'd31)) u_acs(
+        .clk(clk),.rstn(rstn),.transaction_init(tx_init),.acs_en(acs_en),.pmu_en(acs_pm_en),
+        .sum_h_ina(pa),.sum_h_inb(pb),.h_a(bma),.h_b(bmb),.pm_out(result),.sur_h_out(decision));
     pmu u_pmu(.clk(clk),.rstn(rstn),.pmu_en(pmu_en),
         .p0_in(decisions[0]),.p1_in(decisions[1]),.p2_in(decisions[2]),.p3_in(decisions[3]),
         .p0(p0),.p1(p1),.p2(p2),.p3(p3));
@@ -57,17 +58,23 @@ module tb_viterbi_units;
             checks=checks+1;
         end
         bmu_en=0;symbol=0;step;if(h1!==2 || h2!==0)fail("BMU hold");
-        acs_en=1;
+        acs_en=1;acs_pm_en=1;
         for (a=0;a<18;a=a+1) for (b=0;b<18;b=b+1)
           for (x=0;x<3;x=x+1) for (y=0;y<3;y=y+1) begin
             pa=(a==17)?31:a;pb=(b==17)?31:b;bma=x;bmb=y;
             va=(pa==31)?31:pa+x;vb=(pb==31)?31:pb+y;
-            expected=(va<=vb)?va:vb;step;
+            expected=(va<=vb)?va:vb;step;step;
             if(result!==expected || decision!==(va>vb)) fail("ACS candidate/INF/tie");
             checks=checks+1;
           end
-        acs_en=0;pa=0;pb=0;bma=0;bmb=0;step;
+        // Cover cand_a > 31 and cand_b > 31 saturation to INF, plus transaction_init
+        pa=30;pb=30;bma=2;bmb=2;step;step;
+        if(result!==31 || decision!==0) fail("ACS cand>31 saturation");
+        checks=checks+1;
+        acs_en=0;acs_pm_en=0;pa=0;pb=0;bma=0;bmb=0;step;
         if(result!==31 || decision!==0)fail("ACS hold");
+        tx_init=1;step;tx_init=0;
+        if(result!==31) fail("ACS tx_init");
         // All patterns of strict winners/ties from a set including INF and max finite PM.
         for (mask=0;mask<256;mask=mask+1) begin
             s0=test_metric(mask%4);s1=test_metric((mask/4)%4);
